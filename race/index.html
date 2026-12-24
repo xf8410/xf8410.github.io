@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛道模拟器 · xf8410</title>
+<meta name="description" content="赛马娘赛道模拟器网页版：选场地、距离、跑法和五维，逐帧模拟一场比赛。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fa;color:#1f2328}
+header{background:#0d1117;color:#fff;position:sticky;top:0}
+.nav{max-width:960px;margin:0 auto;padding:0 16px;display:flex;gap:24px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
+.nav a{color:#e6edf3;text-decoration:none;font-size:15px;padding:16px 0 13px}
+.nav a.active{border-bottom:3px solid #2f81f7;font-weight:600}
+.brand{font-weight:700}
+main{max-width:960px;margin:24px auto;padding:0 16px 40px}
+h1{font-size:28px;margin-bottom:6px}
+.sub{color:#59636e;line-height:1.7;margin-bottom:18px}
+.card{background:#fff;border:1px solid #d0d7de;border-radius:14px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+label{font-size:14px;color:#3d444d;display:block}
+input,select{width:100%;margin-top:6px;padding:10px;border:1px solid #d0d7de;border-radius:8px;font-size:16px;background:#fff}
+button{margin-top:18px;background:#1f883d;color:#fff;border:0;border-radius:10px;padding:13px 28px;font-size:17px;font-weight:600;cursor:pointer;width:100%}
+button:hover{background:#1a7f37}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid #e3e8ee;text-align:left}
+tr.me{background:#dafbe1;font-weight:600}
+canvas{width:100%;height:220px;display:block}
+.note{color:#59636e;font-size:13px;line-height:1.8}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px}
+.check input{width:auto;margin:0}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+<span class="brand">xf8410</span>
+<a href="../">主页</a>
+<a class="active" href="./">赛道模拟器</a>
+<a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a>
+<a href="https://github.com/xf8410/uma-race-lens">完整版源码</a>
+</nav></header>
+<main>
+<h1>赛道模拟器</h1>
+<p class="sub">选场地、距离、跑法，填五维，点开始比赛。和 8 匹对手马一起逐帧跑，跑完看名次、用时和速度曲线。</p>
+
+<div class="card">
+<div class="grid">
+<label>场地<select id="surface"><option value="草地">草地</option><option value="泥地">泥地</option></select></label>
+<label>距离（米）<select id="distance">
+<option>1200</option><option>1400</option><option selected>1600</option><option>1800</option>
+<option>2000</option><option>2400</option><option>2500</option><option>3200</option></select></label>
+<label>跑法<select id="style"><option>逃</option><option selected>先</option><option>差</option><option>追</option></select></label>
+<label>距离适性<select id="apt"><option>S</option><option selected>A</option><option>B</option><option>C</option></select></label>
+<label>速度<input id="speed" type="number" value="1300" min="100" max="2000"></label>
+<label>耐力<input id="stamina" type="number" value="900" min="100" max="2000"></label>
+<label>力量<input id="power" type="number" value="1000" min="100" max="2000"></label>
+<label>根性<input id="guts" type="number" value="600" min="100" max="2000"></label>
+<label>智力<input id="wiz" type="number" value="1000" min="100" max="2000"></label>
+</div>
+<label class="check"><input type="checkbox" id="skillAccel" checked>带终盘加速技能（最后直道提速）</label>
+<label class="check"><input type="checkbox" id="skillHeal">带回复技能（中盘回体力）</label>
+<button id="run">开始比赛</button>
+</div>
+
+<div class="card" id="resultCard" hidden>
+<h2 style="margin-bottom:12px">比赛结果</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>名次</th><th>马</th><th>跑法</th><th>用时</th><th>差距</th><th>剩余体力</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="note" id="verdict" style="margin-top:12px"></p>
+</div>
+
+<div class="card" id="chartCard" hidden>
+<h2 style="margin-bottom:12px">你的速度曲线</h2>
+<canvas id="chart" width="900" height="220"></canvas>
+<p class="note">横轴是距离，纵轴是速度（米/秒）。</p>
+</div>
+
+<p class="note">说明：这是网页简化版，逐帧模拟阶段、目标速度、体力和终盘冲刺，属性超过 1200 的部分按一半计算。结果是模型内相对量，不是游戏真实胜率。完整版引擎（技能三层判定：能发动、效果生效、产生收益）在
+<a href="https://github.com/xf8410/uma-race-lens">uma-race-lens 仓库</a>。</p>
+</main>
+<script>
+function eff(v){return v>1200?1200+(v-1200)/2:v;}
+function simulate(horse,dist,surface){
+  var aptMul={S:1.05,A:1,B:0.9,C:0.8}[horse.apt]||1;
+  var base=20-(dist-1600)*0.00035+(surface==="泥地"?-0.4:0);
+  var spd=eff(horse.speed),sta=eff(horse.stamina),pow=eff(horse.power),gut=eff(horse.guts),wiz=eff(horse.wiz);
+  var hp=0.8*sta+dist*0.55;
+  var styleMul={"逃":[1.03,0.99,0.98],"先":[1.0,1.0,1.01],"差":[0.97,1.0,1.04],"追":[0.94,0.99,1.07]}[horse.style];
+  var pos=0,t=0,dt=1/15,v=0,samples=[],healed=false,accelUsed=false;
+  while(pos<dist&&t<300){
+    var phase=pos/dist<0.16?0:(pos/dist<0.83?1:2);
+    var target=base*styleMul[phase]*aptMul+(spd-1000)*0.0012+(wiz-1000)*0.00015;
+    if(phase===2)target+=(pow-1000)*0.0008+(gut-600)*0.0003;
+    if(horse.skillAccel&&phase===2&&!accelUsed){accelUsed=true;horse._accelUntil=t+3;}
+    if(horse._accelUntil&&t<horse._accelUntil)target+=0.45;
+    if(horse.skillHeal&&!healed&&pos/dist>0.45){healed=true;hp+=120;}
+    if(hp<=0)target*=0.82;
+    var accel=0.35+pow*0.00045;
+    v+=Math.max(-1.2*dt,Math.min(accel*dt,target-v));
+    pos+=v*dt;t+=dt;
+    hp-=dt*(v*v*0.055)*(phase===2?1.35:1);
+    if(samples.length===0||pos-samples[samples.length-1][0]>=dist/120)samples.push([pos,v]);
+  }
+  return {name:horse.name,style:horse.style,time:t,hp:Math.max(0,Math.round(hp)),samples:samples,me:!!horse.me};
+}
+function rnd(a,b){return Math.round(a+Math.random()*(b-a));}
+document.getElementById("run").onclick=function(){
+  var dist=+document.getElementById("distance").value;
+  var surface=document.getElementById("surface").value;
+  var me={name:"你的马",me:true,style:document.getElementById("style").value,apt:document.getElementById("apt").value,
+    speed:+document.getElementById("speed").value,stamina:+document.getElementById("stamina").value,
+    power:+document.getElementById("power").value,guts:+document.getElementById("guts").value,
+    wiz:+document.getElementById("wiz").value,
+    skillAccel:document.getElementById("skillAccel").checked,skillHeal:document.getElementById("skillHeal").checked};
+  var styles=["逃","先","先","差","差","追","先","差"];
+  var horses=[me];
+  for(var i=0;i<8;i++)horses.push({name:"对手"+(i+1),style:styles[i],apt:Math.random()<0.3?"S":"A",
+    speed:rnd(1150,1400),stamina:rnd(750,1050),power:rnd(850,1150),guts:rnd(450,800),wiz:rnd(800,1200),
+    skillAccel:Math.random()<0.6,skillHeal:Math.random()<0.3});
+  var results=horses.map(function(h){return simulate(h,dist,surface);}).sort(function(a,b){return a.time-b.time;});
+  var win=results[0].time;
+  document.getElementById("rows").innerHTML=results.map(function(r,i){
+    return "<tr"+(r.me?' class="me"':"")+"><td>"+(i+1)+"</td><td>"+r.name+"</td><td>"+r.style+"</td><td>"+
+      r.time.toFixed(2)+" 秒</td><td>"+(i===0?"—":"+"+(r.time-win).toFixed(2)+" 秒")+"</td><td>"+r.hp+"</td></tr>";
+  }).join("");
+  var myRank=results.findIndex(function(r){return r.me;})+1;
+  var mine=results[myRank-1];
+  document.getElementById("verdict").textContent="你的马第 "+myRank+" 名，用时 "+mine.time.toFixed(2)+" 秒，剩余体力 "+mine.hp+
+    (mine.hp<=0?"，体力跑空了，耐力或回复不够。":"。")+"对手每场随机，多跑几场看平均。";
+  document.getElementById("resultCard").hidden=false;
+  document.getElementById("chartCard").hidden=false;
+  var c=document.getElementById("chart"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  var s=mine.samples,vmax=Math.max.apply(null,s.map(function(p){return p[1];}))*1.1;
+  ctx.strokeStyle="#d0d7de";ctx.beginPath();ctx.moveTo(40,10);ctx.lineTo(40,190);ctx.lineTo(880,190);ctx.stroke();
+  ctx.strokeStyle="#1f883d";ctx.lineWidth=2.5;ctx.beginPath();
+  s.forEach(function(p,i){var x=40+p[0]/dist*840,y=190-p[1]/vmax*175;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.stroke();
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth"});
+};
+</script>
+</body>
+</html>
