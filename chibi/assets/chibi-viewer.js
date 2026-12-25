@@ -253,7 +253,7 @@ async function refreshModels() {
     library = (await response.json()).models || [];
     if (library.length && !library.some(entry => inLibrary(entry, libraryRegion))) libraryRegion = library[0].available_in?.[0] || library[0].region || 'global';
     await showLibrary();
-  } catch (err) { error(err.message); status('角色列表不可用', 'error'); }
+  } catch (err) { error(err.message); status('角色列表不可用', 'error'); $('#library-count').textContent = '角色库加载失败，点 ↻ 重试，或打开本地 GLB 文件。'; }
   finally { refreshing = false; $('#refresh-models').disabled = false; syncLibraryButton(); }
 }
 
