@@ -1,0 +1,41 @@
+/* xf8410 博客可自定义颜色：变量由 theme.js 写入，默认浅色 */
+:root{
+  --bg:#f6f8fa;--card:#ffffff;--card2:#eef2f6;--text:#1f2328;--muted:#59636e;
+  --border:#d0d7de;--accent:#2563eb;--accent2:#7c3aed;--header:rgba(255,255,255,.94);
+}
+body{background:var(--bg)!important;color:var(--text)!important;transition:background .25s,color .25s}
+header{background:var(--header)!important;border-bottom:1px solid var(--border)!important;color:var(--text)!important}
+.nav a{color:var(--text)!important}
+.nav a.active{border-bottom-color:var(--accent)!important}
+.nav .brand{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.card,.project,table{background:var(--card)!important;border-color:var(--border)!important;color:var(--text)!important}
+th{background:var(--card2)!important;color:var(--text)!important}
+th,td{border-color:var(--border)!important}
+td p,.project p,.sub,.note,.handle,footer,.bio .keywords,.skill span,label{color:var(--muted)!important}
+.bio,p,li{color:var(--text)}
+.bio b{color:var(--text)!important}
+td a,.project b,a{color:var(--accent)}
+td code,code{color:var(--accent2)!important}
+code,pre,.stat,.calc-out{background:var(--card2)!important;border-color:var(--border)!important}
+.stat b,h3,.typing{color:var(--accent)!important}
+.typing::after{color:var(--accent2)!important}
+.badges a{background:linear-gradient(90deg,var(--accent),var(--accent2))!important;color:#fff!important}
+.badges a.alt{background:var(--card)!important;border:1px solid var(--border)!important;color:var(--text)!important}
+.avatar{border-color:var(--border)!important;background:var(--bg)!important}
+input,select{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important}
+.skill{border-color:var(--border)!important}
+button{background:var(--accent)!important}
+button.alt{background:var(--accent2)!important}
+.project:hover{border-color:var(--accent2)!important}
+iframe{border-color:var(--border)!important}
+/* 颜色选择器 */
+#themeBtn{position:fixed;right:16px;bottom:18px;z-index:99;width:auto;margin:0;padding:11px 18px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#themePanel{position:fixed;right:16px;bottom:72px;z-index:99;width:min(320px,calc(100vw - 32px));background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:none}
+#themePanel.open{display:block}
+#themePanel h3{margin:0 0 12px;color:var(--text)!important;font-size:17px}
+.theme-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.theme-presets button{width:auto;margin:0;padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card2)!important;color:var(--text);font-size:14px;cursor:pointer}
+.theme-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:15px}
+.theme-row input[type=color]{width:56px;height:36px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer}
+#themeReset{width:100%;margin-top:14px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2)!important;color:var(--text);font-weight:700;cursor:pointer}
+.theme-tip{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
