@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>赛道模拟器完整版 · xf8410</title>
-<meta name="description" content="赛马娘赛道模拟器完整版：大赛预设、三适性、技能三层判定、100场蒙特卡洛。">
+<meta name="description" content="赛马娘日服赛道模拟器完整版：逐帧多马、技能三层判定、100场蒙特卡洛、日服1000局实测、封堵与位置保持验证、v2/v5解码与官方补丁分段。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fa;color:#1f2328}
 header{background:#0d1117;color:#fff;position:sticky;top:0;z-index:9}.nav{max-width:980px;margin:auto;padding:0 16px;display:flex;gap:22px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
@@ -16,12 +16,12 @@ tr.me{background:#dafbe1;font-weight:700}canvas{width:100%;height:230px}.note{co
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
 .skill{border:1px solid #d0d7de;border-radius:10px;padding:12px}.skill b{display:block;margin-bottom:4px}.skill span{color:#59636e;font-size:13px;line-height:1.6}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin-top:6px}.ok{background:#dafbe1}.warn{background:#fff8c5}.bad{background:#ffebe9}
-h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat{background:#f6f8fa;border-radius:10px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}
+h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#dafbe1}.tag.cand{background:#fff8c5}.tag.unknown{background:#ffebe9}.scroll{overflow-x:auto}.calc-out{background:#f6f8fa;border-radius:10px;padding:14px;line-height:1.8;margin-top:12px}details{margin-top:10px}summary{cursor:pointer;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat{background:#f6f8fa;border-radius:10px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}
 </style></head><body>
-<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="#pm-block">封堵/位置保持</a><a href="#skills-evidence">技能实测</a><a href="#data">数据与解码</a><a href="#patch">补丁分段</a><a href="#gaps">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
 <main>
 <h1>赛道模拟器 · 完整版</h1>
-<p class="sub">已接入本地赛道模型核心（engine/sim.py + params.py 同公式移植）：基准速度、阶段目标速度、HP、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁，15 tick/秒逐帧多马。属性超过1200部分折半。技能收益用同种子反事实对照（带/不带）实测。结果是模型内相对量，不是游戏真实胜率。</p>
+<p class="sub">2026-12-26更新：已接入赛道模型核心（基准速度、阶段目标速度、体力、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁），15 tick/秒逐帧多马；属性超过1200部分折半。新增日服1000局实测、封堵/位置保持（PM）验证、19个缺失技能与红技能、v2/v5比赛数据解码、官方补丁分段板块。结果是模型内相对量，不是游戏真实胜率。</p>
 
 <div class="card"><h2>比赛与马娘</h2><div class="grid">
 <label>大赛预设<select id="preset">
@@ -49,7 +49,7 @@ h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,
 </div></div>
 
 <div class="card"><h2>技能（勾选带入）</h2>
-<p class="note">三层判定：先看能不能发动，再看效果生不生效，最后看在真实比赛进程里有没有收益。能发动但速度效果不生效＝无效技能。穷举矩阵新基线有效1153/2560＝45.0%（模型内相对量）。</p>
+<p class="note">三层判定：先看能不能发动，再看效果生不生效，最后看在真实比赛进程里有没有收益。能发动但速度效果不生效＝无效技能。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不再当现行结论。</p>
 <div class="skills" id="skills"></div>
 <button id="run">跑一场</button>
 <button id="run100" class="alt">跑100场看分布</button>
@@ -63,22 +63,90 @@ h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,
 
 <div class="card" id="chartCard" hidden><h2>你的速度曲线</h2><canvas id="chart" width="920" height="230"></canvas><p class="note">横轴距离，纵轴速度（米/秒）。终盘加速技能的收益看最后一段抬升。</p></div>
 
+
+<div class="card" id="pm-block"><h2>封堵与位置保持（PM）：日服1000局验证</h2>
+<p class="note">官方从未公布完整公式。以下分清：<span class="tag ok">实测支持</span> <span class="tag cand">候选</span> <span class="tag unknown">未验证</span>，社区/GlobalSim结构只作对照，数值用日服1000局逐帧核对后才进模型。</p>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><b>1000局</b>日服练习赛全解码</div>
+<div class="stat"><b>973/1000</b>出现封堵的场次</div>
+<div class="stat"><b>81.8% / 82.4%</b>封堵包络精确率 / 召回</div>
+<div class="stat"><b>99.99%</b>封堵马身份一致</div>
+</div>
+<h3>封堵判定器 <span class="tag ok">实测支持</span></h3>
+<p class="note">前方纵向间距在0–2米内，且横向车道差不超过梯形包络 (1−0.6×间距/2)×0.0416667（归一化道宽），取包络内最近的前马为封堵马；被堵速度上限＝前马速度×(0.988+0.012×间距/2)。错例多在2米边界，是快照与判定差约一帧，不是包络形状错。侧面封堵锁变道尚未验证。</p>
+<div class="grid">
+<label>与前马纵向间距（米）<input id="blkGap" type="number" step="0.1" value="1.5"></label>
+<label>横向车道差（归一化道宽）<input id="blkLane" type="number" step="0.005" value="0.01"></label>
+<label>前马速度（米/秒）<input id="blkFront" type="number" step="0.1" value="20"></label>
+<label>自己目标速度（米/秒）<input id="blkTarget" type="number" step="0.1" value="21"></label>
+</div>
+<button type="button" id="blkCalc">算封堵</button>
+<div class="calc-out" id="blkOut">填好后点“算封堵”。</div>
+
+<h3>位置保持区间 <span class="tag cand">方向支持，倍率未定版</span></h3>
+<p class="note">先行、差、追三跑法都呈“离标杆马太近放缓、太远加快”的方向；但1000局面板与技能极端、区间样本被混合稀释，放缓倍率（候选序盘0.915／中盘0.945）、标杆更换、退出阈值、什么技能能解除放缓都未定版，不能当官方公式。没有官方解除焦躁技能；焦躁只能按时间判定自然结束建模。</p>
+<div class="grid">
+<label>跑法<select id="pmStyle"><option value="先">先行（区间3–5米）</option><option value="差">差（区间6.5–7米）</option><option value="追">追（区间7.5–8米）</option></select></label>
+<label>与标杆马距离（米）<input id="pmGap" type="number" step="0.1" value="2"></label>
+</div>
+<button type="button" id="pmCalc" class="alt">看所在区间</button>
+<div class="calc-out" id="pmOut">区间为候选结构，距离缩放与倍率待定向样本定版。</div>
+</div>
+
+<div class="card" id="skills-evidence"><h2>技能实测：19个缺失技能与红技能</h2>
+<p class="note">日服1000局：每匹约69个技能、面板拉满，只测发动条件与效果量，发动率和收益不能外推正常构筑。</p>
+<div class="scroll"><table><thead><tr><th>技能组</th><th>样本</th><th>结论</th><th>状态</th></tr></thead><tbody>
+<tr><td>外道超越（14个）</td><td>发动300条</td><td>刚被超越者多在内侧，车道差约≥0.05；符号与对象基本定案，不加窄间距门</td><td><span class="tag ok">基本定案</span></td></tr>
+<tr><td>前列突围</td><td>发动143条</td><td>严格阈值可排除，现行推断未被推翻，但回溯覆盖到不了100%</td><td><span class="tag cand">阈值未定版</span></td></tr>
+<tr><td>全力冲刺</td><td>发动61条</td><td>是终盘全开状态，不是序盘达到速度就开</td><td><span class="tag ok">方向定案</span></td></tr>
+<tr><td>绿技能计数</td><td>发动191条</td><td>与“持有属性类技能≥7”相容；精确计数集合未定，用≥7会高估</td><td><span class="tag cand">集合未定版</span></td></tr>
+<tr><td>红技能（60个）</td><td>39个有发动，共11111条</td><td>指定跑法命中掩码逐条精确；扣耐、降速效果量与主数据量级相容</td><td><span class="tag ok">掩码已证实</span></td></tr>
+<tr><td>零持有</td><td>4个缺失技能＋17个红技能</td><td>本批构成没带，多为金/进化版，不是不能发动；需定向构筑补样本</td><td><span class="tag unknown">无样本</span></td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card" id="data"><h2>数据与解码：v2和v5不能混读</h2>
+<div class="scroll"><table><thead><tr><th>项</th><th>v2（剧情预置／国服抽查）</th><th>v5（日服真实比赛／1000局）</th></tr></thead><tbody>
+<tr><td>帧区起点</td><td>36字节，首马距离在40</td><td>32字节，首马距离在36</td></tr>
+<tr><td>每马帧记录</td><td colspan="2">相同：距离、车道、速度、体力、焦躁、封堵马；变的只是偏移</td></tr>
+<tr><td>结果区</td><td>定长每马31字节</td><td>变长：块大小表＋31字节基础＋助跑时间＋未发动技能表（含原因字节，枚举语义未解）</td></tr>
+<tr><td>技能事件</td><td>5个参数</td><td>9个参数，另有发动次数、起止距离；多出的4个参数语义未解</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">用v2读法读v5会整体错位4字节——旧解码器位置串位的根源。v5独有的未发动技能表，让“技能为什么没发动”多一层证据；v2数据补不出来。国际服客户端本体未实读，“国际服发v2”仍标候选。1000局原始包只存私有仓，本页只放聚合结论。</p>
+</div>
+
+<div class="card" id="patch"><h2>官方补丁分段：跨段样本不能混比</h2>
+<p class="note">已全核官网历史补丁与技能更新公告。位置机制、焦躁、封堵的完整公式官方从没公布；下面只列官方真正动过的节点，校准至少按这些日期分段。</p>
+<div class="scroll"><table><thead><tr><th>日期</th><th>官方改动</th><th>对模型的影响</th></tr></thead><tbody>
+<tr><td>2022-02-24</td><td>位置争夺、追赶比拼、大逃；根性影响末段；终盘回复后按剩余耐力冲刺</td><td>此前后位置分布不可混比</td></tr>
+<tr><td>2022-08-19</td><td>调整位置机制与位置更新频率；焦躁红技能条件</td><td>PM样本分段点</td></tr>
+<tr><td>2022-09-02</td><td>属性超1200改为折半（现行）</td><td>旧1/8口径作废</td></tr>
+<tr><td>2023-02-24</td><td>力量超1200蓄脚；赛道按真实赛场几何</td><td>终盘与赛道几何分段</td></tr>
+<tr><td>2023-08-24</td><td>耐力胜负、位置调整、领先确保、持久力温存</td><td>终盘机制分段</td></tr>
+<tr><td>2024-10-29</td><td>长距离耐力胜负强化；降速技能不再影响其发动</td><td>红技能收益分段</td></tr>
+<tr><td>2025-11-10</td><td>多段技能按效果事件计数</td><td>技能计数口径分段</td></tr>
+<tr><td>2026-02-24</td><td>上限2500、全开冲刺、智力超1200技能缩放、助跑距离、赛道几何调整</td><td>日服与国际服进度拉开，不能抄国际服数值</td></tr>
+<tr><td>2026-08-24</td><td>40+技能名次条件放宽</td><td>不能靠旧技能文本推阈值，技能表须带生效日期</td></tr>
+</tbody></table></div>
+</div>
+
 <div class="card"><h2>赛道模型（已接入）</h2><p class="note">
-基准速度＝20－(距离－2000)/1000。阶段划分：序盘0–1/6、中盘1/6–2/3、终盘2/3–5/6、最后5/6–1，目标速度按跑法阶段系数表（paramdefine实物）。
-HP上限＝0.8×耐力×跑法系数＋距离；HP消耗＝20×(速度－基准速度＋12)²/144，终盘再乘根性修正。
-加速度＝0.0006×√(500×力量)×阶段系数×适性；终盘基础目标＝基准×系数＋√(500×速度)×距离适性×0.002，冲刺按“终点前60m耗尽”规划候选速度。
-参考历史网站做法仅借交互：大赛预设、蒙特卡洛分布、技能对照；社区参数与胜率口径不吸收，公式以本地引擎与paramdefine为准。未移植：完整变道/位置意识/坡道赛道几何（需赛道实物），页面明示不冒充。
+基准速度＝20－(距离－2000)/1000。阶段划分：序盘0–1/6、中盘1/6–2/3、终盘2/3–5/6、最后5/6–1，目标速度按跑法阶段系数表（参数表实物）。
+体力上限＝0.8×耐力×跑法系数＋距离；体力消耗＝20×(速度－基准速度＋12)²/144，终盘再乘根性修正，焦躁时乘1.6。
+加速度＝0.0006×√(500×力量)×阶段系数×适性；终盘基础目标＝基准×系数＋√(500×速度)×距离适性×0.002，冲刺按“终点前60米耗尽”规划候选速度，规划不带入下坡/焦躁等临时状态。
+出闸为连续延迟、并列不按名单顺序、焦躁定时判定、多段技能保留全部分支、冲线按时刻排名（朋友审查七处修复口径）。
+新日服模拟器按国际服GlobalSim架构重搭、数值全换日服实物且无魔法数字（参数注入、常数具名标注来源）；本页仍是同口径网页版，整场逐帧校准完成前不冒充新引擎胜率。
 </p><div class="stats" id="modelStats"></div></div>
-<div class="card"><h2>参考与缺陷披露</h2><p class="note">
-交互参考历史网站：kachi-dev Umalator（alpha123 uma-tools 的 fork）的预设、蒙特卡洛分布、缺陷前置披露；alpha123 uma-skill-tools 的单马隔离与采样分层；GameTora 的技能条件词典组织；umamusu.wiki 的机制候选清单。
-只参考做法，不吸收结论：他马伪随机分布、位置争夺/决斗近似参数、技能表最佳情形收益、由马身差换算的“胜率”、wiki 推测公式、Global 版数据，均不进本模型。公式以本地引擎、paramdefine 实物与真实比赛包对账为准。
-本页未移植：完整变道、位置意识、坡道/弯道赛道几何、技能条件树全量解析；技能为代表性勾选，三层判定中的收益以同场结果与体力/冲刺状态判读。
-</p></div>
-<div class="card"><h2>模型口径与缺口</h2><p class="note">
-证据台账：已证实29条／候选17条／未知14条。真实包：东京2400练习赛9匹168帧，技能发动523条100%对持有列表。
-缺19个技能触发阈值（外道超越14个最大头）与红技能约60个样本，靠育成目标赛／竞技场双开关多采随机NPC技能补。
-完整逐帧引擎、马娘生成、穷举矩阵、回放解码与优化器在 <a href="https://github.com/xf8410/uma-race-lens">uma-race-lens</a>；本页是同口径网页完整版，参数为模型内相对量。
-</p></div>
+
+<div class="card" id="gaps"><h2>参考、缺陷与缺口</h2><p class="note">
+交互参考：kachi-dev Umalator的预设与蒙特卡洛、alpha123技能工具的单马隔离、GameTora技能词典组织、GlobalSim的位置保持/封堵结构。只参考做法，不吸收他马伪随机、最佳情形收益、马身差换算胜率、推测公式与国际服数值。
+</p>
+<details><summary>还没定版的（不猜）</summary><p class="note">
+全开冲刺、智力缩放、耐力突破、积蓄脚力、取位调整、领先确保：常数在日服参数表内，公式未接入，逐项用1000局验证后再进模型。
+坡度数值未入包；技能条件键只覆盖常用子集，未知键判不能发动并登记；变道轨迹未建模（车道静态），侧面封堵、标杆更换、技能解除放缓待定向样本。
+正常构筑样本不足：1000局是拉满练习构成，构筑胜率与技能收益排名不可外推。旧矩阵/穷举/优化器结果为修复前口径，待改标签重跑。
+</p></details>
+<p class="note" style="margin-top:12px">完整逐帧引擎、回放解码与优化器在 <a href="https://github.com/xf8410/uma-race-lens">uma-race-lens</a>；结论分已证实／候选／未知，参数为模型内相对量。</p></div>
 </main>
 <script>
 var SKILLS=[
@@ -252,5 +320,19 @@ document.getElementById("run100").onclick=function(){
  mcStats.innerHTML='<div class="stat"><b>'+win+'%</b>夺冠（模型内）</div><div class="stat"><b>'+top3+'%</b>前三</div><div class="stat"><b>'+avg.toFixed(2)+'</b>平均名次</div><div class="stat"><b>'+tavg.toFixed(2)+'秒</b>平均用时</div>';
  mcNote.textContent="100场蒙特卡洛，对手每场随机。模型内相对量，不是游戏真实胜率；换技能组合再跑，对比平均名次变化判断收益。";
  mcCard.hidden=false;mcCard.scrollIntoView({behavior:"smooth"});
+};
+
+document.getElementById("blkCalc").onclick=function(){
+ var gap=+blkGap.value,lane=Math.abs(+blkLane.value),front=+blkFront.value,target=+blkTarget.value;
+ var env=(1-.6*gap/2)*.0416667,blocked=gap>0&&gap<2&&lane<=env;
+ var cap=front*(.988+.012*Math.min(1,Math.max(0,gap/2)));
+ blkOut.innerHTML="包络上限 <b>"+env.toFixed(5)+"</b> 道宽，你的车道差 <b>"+lane.toFixed(5)+"</b>。"+
+  (blocked?"<b>判定：被封堵。</b>速度上限约 <b>"+cap.toFixed(2)+" 米/秒</b>，实际目标取 min("+target.toFixed(2)+", "+cap.toFixed(2)+") = <b>"+Math.min(target,cap).toFixed(2)+" 米/秒</b>。不能穿过前马，只能跟车或变道（变道轨迹未建模）。"
+          :"<b>判定：前方封堵不成立。</b>"+(gap>=2?"纵向间距已到2米外。":gap<=0?"你不在前马后方。":"车道差超出包络，可从侧面过。")+"目标速度不被前方封堵压低。");
+};
+document.getElementById("pmCalc").onclick=function(){
+ var zones={"先":[3,5],"差":[6.5,7],"追":[7.5,8]},z=zones[pmStyle.value],gap=+pmGap.value;
+ var where=gap<z[0]?"<b>太近区：</b>方向上会放缓（倍率候选未定版）。":gap>z[1]?"<b>太远区：</b>方向上会加快追赶区间。":"<b>区间内：</b>按正常目标速度跑。";
+ pmOut.innerHTML=({"先":"先行","差":"差","追":"追"}[pmStyle.value])+"候选区间 <b>"+z[0]+"–"+z[1]+" 米</b>，当前距离 <b>"+gap+" 米</b>。"+where+" 距离缩放、标杆更换与技能解除放缓仍待定向验证。";
 };
 </script></body></html>
