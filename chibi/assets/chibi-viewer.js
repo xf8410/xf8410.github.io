@@ -118,6 +118,23 @@ function inspectGlb(buffer) {
   return data;
 }
 
+// jsDelivr 偶发 404/抽风时，自动换 GitHub raw 直链再试一次（raw 有 CORS）。
+async function fetchModel(url, signal) {
+  try {
+    const response = await fetch(url, {signal});
+    if (response.ok) return response;
+    const match = url.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/);
+    if (!match) return response;
+    const fallback = await fetch(`https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}/${match[4]}`, {signal});
+    return fallback.ok ? fallback : response;
+  } catch (err) {
+    if (err.name === 'AbortError') throw err;
+    const match = url.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/);
+    if (!match) throw err;
+    return fetch(`https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}/${match[4]}`, {signal});
+  }
+}
+
 async function loadModel(entry, file) {
   if (scene.capturing) return;
   const token = ++loadToken;
@@ -138,8 +155,8 @@ async function loadModel(entry, file) {
       if (file.size > maxBytes) throw new Error('请使用小于 80 MB 的 GLB 文件。');
       buffer = await file.arrayBuffer();
     } else {
-      const response = await fetch(entry.model_url, {signal: pendingFetch.signal});
-      if (!response.ok) throw new Error('这个角色暂时加载不了。刷新角色列表再试。');
+      const response = await fetchModel(entry.model_url, pendingFetch.signal);
+      if (!response.ok) throw new Error(`这个角色暂时加载不了（${response.status}）。刷新角色列表再试。`);
       if (Number(response.headers.get('content-length')) > maxBytes) throw new Error('请使用小于 80 MB 的 GLB 文件。');
       buffer = await response.arrayBuffer();
     }
