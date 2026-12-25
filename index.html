@@ -6,89 +6,98 @@
 <title>xf8410 个人主页</title>
 <meta name="description" content="xf8410：赛马娘比赛机制逆向建模、可解释赛道仿真、技能有效性判定与育成辅助工具研究。">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f8fa; color: #1f2328; }
-  header { background: #0d1117; color: #fff; position: sticky; top: 0; }
-  .nav { max-width: 960px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 24px; height: 56px; overflow-x: auto; white-space: nowrap; }
-  .nav .brand { font-weight: 700; font-size: 17px; }
-  .nav a { color: #e6edf3; text-decoration: none; font-size: 15px; padding: 16px 0 13px; }
-  .nav a.active { border-bottom: 3px solid #2f81f7; font-weight: 600; }
-  .nav a:hover { color: #fff; }
-  main { max-width: 720px; margin: 28px auto; padding: 0 16px; }
-  .card { background: #fff; border: 1px solid #d0d7de; border-radius: 16px; padding: 36px 28px 28px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-  .avatar { width: 150px; height: 150px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
-  h1 { font-size: 34px; margin-top: 16px; }
-  .handle { color: #59636e; font-size: 18px; margin-top: 4px; }
-  .bio { background: #f6f8fa; border: 1px solid #e3e8ee; border-radius: 12px; padding: 18px 20px; margin: 24px 0; text-align: left; line-height: 1.85; color: #3d444d; font-size: 15px; }
-  .bio p + p { margin-top: 12px; }
-  .bio b { color: #1f2328; }
-  .bio .keywords { color: #59636e; font-size: 13px; }
-  .links { text-align: left; line-height: 2.1; font-size: 16px; }
-  .links a { color: #0969da; text-decoration: none; word-break: break-all; }
-  .links a:hover { text-decoration: underline; }
-  section { margin-top: 24px; }
-  section h2 { font-size: 20px; margin-bottom: 12px; }
-  .project { display: block; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; text-decoration: none; color: inherit; }
-  .project:hover { border-color: #2f81f7; }
-  .project b { color: #0969da; font-size: 16px; }
-  .project p { color: #59636e; margin-top: 4px; line-height: 1.6; font-size: 14px; }
-  footer { text-align: center; color: #818c98; padding: 28px 16px 40px; line-height: 1.9; font-size: 14px; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#e6edf3}
+  header{background:rgba(13,17,23,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10;border-bottom:1px solid #30363d}
+  .nav{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:24px;height:56px;overflow-x:auto;white-space:nowrap}
+  .nav .brand{font-weight:800;font-size:18px;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav a{color:#e6edf3;text-decoration:none;font-size:15px;padding:16px 0 13px}
+  .nav a.active{border-bottom:3px solid #2f81f7;font-weight:600}
+  main{max-width:960px;margin:28px auto;padding:0 16px}
+  .hero{text-align:center}
+  .hero img.banner{width:100%;max-width:720px;border-radius:24px;box-shadow:0 12px 40px rgba(124,58,237,.35)}
+  .avatar{width:120px;height:120px;border-radius:50%;border:4px solid #30363d;margin-top:-52px;position:relative;background:#0d1117}
+  h1{font-size:38px;margin-top:10px}
+  .handle{color:#8b949e;font-size:18px;margin-top:4px}
+  .typing{font-size:19px;color:#93c5fd;min-height:30px;margin-top:14px;font-weight:600}
+  .typing::after{content:"▌";animation:blink 1s steps(1) infinite;color:#c084fc}
+  @keyframes blink{50%{opacity:0}}
+  .badges{margin:18px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .badges a{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;padding:9px 18px;border-radius:999px;font-weight:600}
+  .badges a.alt{background:#21262d;border:1px solid #30363d}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:28px;margin-top:24px}
+  .bio{line-height:1.9;color:#c9d1d9;font-size:15px;text-align:left}
+  .bio p+p{margin-top:12px}.bio b{color:#fff}.bio .keywords{color:#8b949e;font-size:13px}
+  section{margin-top:34px}section h2{font-size:24px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden}
+  th,td{border:1px solid #30363d;padding:14px 16px;text-align:left;vertical-align:top;line-height:1.7}
+  th{background:#1c2128;color:#fff}
+  td a{color:#58a6ff;text-decoration:none;font-weight:700;font-size:16px}
+  td p{color:#8b949e;font-size:14px;margin-top:4px}
+  td code{color:#d2a8ff;font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}table,thead,tbody,tr,th,td{display:block}th{display:none}}
+  .project{display:block;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;text-decoration:none;color:inherit;transition:.2s}
+  .project:hover{border-color:#7c3aed;transform:translateY(-2px)}
+  .project b{color:#58a6ff}.project p{color:#8b949e;margin-top:6px;line-height:1.65;font-size:14px}
+  footer{text-align:center;color:#8b949e;padding:34px 16px 44px;line-height:1.9;font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <nav class="nav">
-    <span class="brand">xf8410</span>
-    <a class="active" href="./">主页</a>
-    <a href="race/">赛道模拟器</a><a href="#blog">博客</a>
-    <a href="#projects">项目</a>
-    <a href="https://github.com/xf8410">GitHub</a>
-  </nav>
-</header>
+<header><nav class="nav">
+  <span class="brand">xf8410</span>
+  <a class="active" href="./">主页</a><a href="race/">赛道模拟器</a><a href="#projects">项目</a><a href="#blog">博客</a>
+  <a href="https://github.com/xf8410">GitHub</a>
+</nav></header>
 <main>
-  <div class="card">
-    <img class="avatar" src="https://avatars.githubusercontent.com/u/198759476?v=4" alt="xf8410 头像">
-    <h1>xf8410</h1>
-    <div class="handle">@xf8410</div>
-    <div class="bio">
-      <p><b>研究方向：</b>赛马娘（ウマ娘 プリティーダービー）比赛机制的逆向建模与可解释仿真。核心问题不是把技能堆满，而是判断一匹马的构筑在真实比赛进程中是否真正产生收益——技能能发动，不等于效果生效，更不等于有效。</p>
-      <p><b>赛道模型：</b>以日服客户端代码、主数据与真实比赛回放为证据，建立逐帧多马模拟引擎，刻画速度、体力消耗、加减速、终盘冲刺与位置关系；在此基础上做技能三层有效性判定（能发动／效果生效／产生收益）、马娘生成与构筑穷举优化。生成与穷举受场地、距离、跑法三重适性约束，属性超过 1200 的折半规则已由实物与回放对账证实。</p>
-      <p><b>育成辅助：</b>围绕各剧本的决策问题做搜索与评估工具，包括骏大祭、UAF 等剧本的手机版辅助与历史剧本模拟；工具只做只读观察与悬浮窗推荐，训练决策仍由玩家本人在游戏中执行。</p>
-      <p><b>数据与证据纪律：</b>持续做客户端反编译、主数据整理与赛马娘相关仓库的中文目录。所有结论分已证实、候选、未知三档登记，社区理论只作参考、不直接进入模型；模型输出为模型内相对量，不冒充真实胜率，未知参数靠真实样本采集逐项定版，不靠猜测补齐。</p>
-      <p class="keywords">关键词：赛道仿真 · 技能有效性 · 构筑优化 · 育成决策 · 逆向建模 · 证据台账</p>
-    </div>
-    <div class="links">
-      <div>📍 中国</div>
-      <div>🔗 <a href="https://github.com/xf8410">github.com/xf8410</a></div>
+  <div class="hero">
+    <img class="banner" src="assets/run.svg" alt="马娘小人奔跑动画">
+    <br><img class="avatar" src="https://avatars.githubusercontent.com/u/198759476?v=4" alt="xf8410 头像">
+    <h1>xf8410</h1><div class="handle">@xf8410 · 中国</div>
+    <div class="typing" id="typing"></div>
+    <div class="badges">
+      <a href="race/">赛道模拟器完整版</a>
+      <a class="alt" href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a>
+      <a class="alt" href="https://github.com/xf8410">GitHub 主页</a>
     </div>
   </div>
 
+  <div class="card"><div class="bio">
+    <p><b>研究方向：</b>赛马娘（ウマ娘 プリティーダービー）比赛机制的逆向建模与可解释仿真。核心问题不是把技能堆满，而是判断一匹马的构筑在真实比赛进程中是否真正产生收益——技能能发动，不等于效果生效，更不等于有效。</p>
+    <p><b>赛道模型：</b>以日服客户端代码、主数据与真实比赛回放为证据，建立逐帧多马模拟引擎，刻画速度、体力消耗、加减速、终盘冲刺与位置关系；在此基础上做技能三层有效性判定（能发动／效果生效／产生收益）、马娘生成与构筑穷举优化。生成与穷举受场地、距离、跑法三重适性约束，属性超过 1200 的折半规则已由实物与回放对账证实。</p>
+    <p><b>育成辅助：</b>围绕各剧本的决策问题做搜索与评估工具，包括骏大祭、UAF 等剧本的手机版辅助与历史剧本模拟；工具只做只读观察与悬浮窗推荐，训练决策仍由玩家本人在游戏中执行。</p>
+    <p><b>数据与证据纪律：</b>持续做客户端反编译、主数据整理与赛马娘相关仓库的中文目录。所有结论分已证实、候选、未知三档登记，社区理论只作参考、不直接进入模型；模型输出为模型内相对量，不冒充真实胜率，未知参数靠真实样本采集逐项定版，不靠猜测补齐。</p>
+    <p class="keywords">关键词：赛道仿真 · 技能有效性 · 构筑优化 · 育成决策 · 逆向建模 · 证据台账</p>
+  </div></div>
 
-  <section id="blog">
-    <h2>博客</h2>
+  <section id="projects"><h2>项目</h2>
+    <table>
+      <tr><th width="50%">赛道与模拟</th><th width="50%">育成与工具</th></tr>
+      <tr>
+        <td><a href="https://github.com/xf8410/uma-race-lens">赛道模拟器（日服）</a><p>逐帧多马引擎、随仓数据、技能三层判定、穷举矩阵、优化器与回放解码。</p><code>Python · 仿真 · 回放解码</code></td>
+        <td><a href="https://github.com/xf8410/uma-matsuri-mobile">骏大祭手机版</a><p>剧本育成搜索与悬浮窗推荐，深黑紧凑小窗、可拖动缩放；只推荐、不代点。</p><code>安卓 · 搜索 · 悬浮窗</code></td>
+      </tr>
+      <tr>
+        <td><a href="race/">赛道模拟器网页版</a><p>大赛预设、三适性、技能三层判定、逐帧多马、100 场蒙特卡洛与速度曲线。</p><code>网页 · 可解释仿真</code></td>
+        <td><a href="https://github.com/xf8410/uma-uaf-mobile-next">UAF 手机版</a><p>帧数据对账、三色激化与相谈改色已接入，运气分与首选推荐可见。</p><code>安卓 · 剧本决策</code></td>
+      </tr>
+      <tr>
+        <td><a href="https://xf8410.github.io/uma-repo-catalog/">赛马娘仓库目录</a><p>1465 仓中文目录，可筛选、可搜索；介绍按代码实物写，不留推测。</p><code>中文目录 · 静态站点</code></td>
+        <td><a href="https://github.com/xf8410/umaai-uaf">UAF 育成分支</a><p>蒸馏重训、五配卡跑分与日服卡组配置；分数为代理口径。</p><code>Rust · 搜索 · 蒸馏</code></td>
+      </tr>
+    </table>
+  </section>
+
+  <section id="blog"><h2>博客</h2><div class="grid">
     <a class="project" href="race/"><b>2026-12-25 · 赛道模拟器完整版上线</b><p>大赛预设、三适性、技能三层判定、100场蒙特卡洛。属性超1200折半已实证，矩阵有效45.0%为模型内相对量。</p></a>
     <a class="project" href="https://github.com/xf8410/uma-race-lens"><b>2026-12-25 · 离线迭代证据台账</b><p>已证实29条、候选17条、未知14条。缺19技能阈值与红技能样本，靠目标赛双开关多采。</p></a>
-    <a class="project" href="https://xf8410.github.io/uma-repo-catalog/"><b>赛马娘仓库目录</b><p>1465仓中文目录，可筛选可搜索。</p></a>
-  </section>
-  <section id="projects">
-    <h2>项目</h2>
-    <a class="project" href="race/">
-      <b>赛道模拟器</b>
-      <p>完整版：大赛预设、三适性、技能三层判定、逐帧多马、100场分布。</p>
-    </a>
-    <a class="project" href="https://xf8410.github.io/uma-repo-catalog/">
-      <b>赛马娘仓库目录</b>
-      <p>赛马娘相关 GitHub 仓库的中文目录站，可筛选、可搜索。</p>
-    </a>
-    <a class="project" href="https://github.com/xf8410?tab=repositories">
-      <b>全部仓库</b>
-      <p>赛道模拟器、手机版工具、剧本模拟等项目都在 GitHub 上。</p>
-    </a>
-  </section>
+  </div></section>
 </main>
-<footer>
-  © 2026 xf8410<br>
-  由 GitHub Pages 托管
-</footer>
+<footer>© 2026 xf8410<br>由 GitHub Pages 托管 · 能发动 ≠ 有效</footer>
+<script>
+const lines=["赛道仿真 · 技能有效性 · 育成决策","能发动 ≠ 效果生效 ≠ 产生收益","先看代码实物，再下结论"];
+let li=0,ci=0,del=false;const el=document.getElementById("typing");
+setInterval(()=>{const s=lines[li];el.textContent=s.slice(0,ci);if(!del){ci++;if(ci>s.length+12)del=true}else{ci--;if(ci===0){del=false;li=(li+1)%lines.length}}},90);
+</script>
 </body>
 </html>
