@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>xf8410 个人主页</title>
-<meta name="description" content="xf8410 的个人主页：赛马娘赛道模拟器与工具项目。">
+<meta name="description" content="xf8410：赛马娘比赛机制逆向建模、可解释赛道仿真、技能有效性判定与育成辅助工具研究。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f8fa; color: #1f2328; }
@@ -19,7 +19,10 @@
   .avatar { width: 150px; height: 150px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
   h1 { font-size: 34px; margin-top: 16px; }
   .handle { color: #59636e; font-size: 18px; margin-top: 4px; }
-  .bio { background: #f6f8fa; border: 1px solid #e3e8ee; border-radius: 12px; padding: 16px 18px; margin: 24px 0; text-align: left; line-height: 1.7; color: #3d444d; }
+  .bio { background: #f6f8fa; border: 1px solid #e3e8ee; border-radius: 12px; padding: 18px 20px; margin: 24px 0; text-align: left; line-height: 1.85; color: #3d444d; font-size: 15px; }
+  .bio p + p { margin-top: 12px; }
+  .bio b { color: #1f2328; }
+  .bio .keywords { color: #59636e; font-size: 13px; }
   .links { text-align: left; line-height: 2.1; font-size: 16px; }
   .links a { color: #0969da; text-decoration: none; word-break: break-all; }
   .links a:hover { text-decoration: underline; }
@@ -47,7 +50,13 @@
     <img class="avatar" src="https://avatars.githubusercontent.com/u/198759476?v=4" alt="xf8410 头像">
     <h1>xf8410</h1>
     <div class="handle">@xf8410</div>
-    <div class="bio">研究方向：赛马娘比赛机制的逆向建模与可解释仿真。以客户端代码与主数据实物为证据，建立逐帧多马引擎、技能三层有效性判定（能发动／效果生效／产生收益）与构筑穷举优化；结论分已证实、候选、未知，模型内相对量不冒充真实胜率。</div>
+    <div class="bio">
+      <p><b>研究方向：</b>赛马娘（ウマ娘 プリティーダービー）比赛机制的逆向建模与可解释仿真。核心问题不是把技能堆满，而是判断一匹马的构筑在真实比赛进程中是否真正产生收益——技能能发动，不等于效果生效，更不等于有效。</p>
+      <p><b>赛道模型：</b>以日服客户端代码、主数据与真实比赛回放为证据，建立逐帧多马模拟引擎，刻画速度、体力消耗、加减速、终盘冲刺与位置关系；在此基础上做技能三层有效性判定（能发动／效果生效／产生收益）、马娘生成与构筑穷举优化。生成与穷举受场地、距离、跑法三重适性约束，属性超过 1200 的折半规则已由实物与回放对账证实。</p>
+      <p><b>育成辅助：</b>围绕各剧本的决策问题做搜索与评估工具，包括骏大祭、UAF 等剧本的手机版辅助与历史剧本模拟；工具只做只读观察与悬浮窗推荐，训练决策仍由玩家本人在游戏中执行。</p>
+      <p><b>数据与证据纪律：</b>持续做客户端反编译、主数据整理与赛马娘相关仓库的中文目录。所有结论分已证实、候选、未知三档登记，社区理论只作参考、不直接进入模型；模型输出为模型内相对量，不冒充真实胜率，未知参数靠真实样本采集逐项定版，不靠猜测补齐。</p>
+      <p class="keywords">关键词：赛道仿真 · 技能有效性 · 构筑优化 · 育成决策 · 逆向建模 · 证据台账</p>
+    </div>
     <div class="links">
       <div>📍 中国</div>
       <div>🔗 <a href="https://github.com/xf8410">github.com/xf8410</a></div>
