@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q版马娘工作室 Chibi Studio 中文版 · xf8410 博客</title>
+<meta name="description" content="Chibi Studio 中文模块：浏览器里选赛马娘Q版角色与服装、动作与表情、舞台与灯光，导出透明PNG与循环GIF。界面全中文对照与使用教程。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#e6edf3;line-height:1.8}
+header{background:rgba(13,17,23,.92);position:sticky;top:0;z-index:10;border-bottom:1px solid #30363d}
+.nav{max-width:1080px;margin:auto;padding:0 16px;display:flex;gap:24px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
+.nav .brand{font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav a{color:#e6edf3;text-decoration:none}.nav a.active{border-bottom:3px solid #2f81f7;font-weight:700}
+main{max-width:980px;margin:28px auto;padding:0 16px 48px}
+.hero{text-align:center}.hero img{height:170px;width:auto}
+h1{font-size:32px;margin:8px 0}.sub{color:#8b949e;max-width:760px;margin:auto}
+.badges{margin:18px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badges a{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;padding:9px 18px;border-radius:999px;font-weight:600}
+.badges a.alt{background:#21262d;border:1px solid #30363d}
+.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-top:22px}
+h2{font-size:23px;margin-bottom:12px}h3{font-size:18px;margin:16px 0 6px;color:#93c5fd}
+p,li{color:#c9d1d9}ul,ol{padding-left:22px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #30363d;padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#1c2128;color:#fff}td:first-child{color:#8b949e;white-space:nowrap}
+code{color:#d2a8ff;background:#0d1117;padding:1px 6px;border-radius:6px}
+pre{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:14px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0}
+iframe{width:100%;height:820px;border:1px solid #30363d;border-radius:14px;background:#fff}
+@media(max-width:700px){iframe{height:900px}td:first-child{white-space:normal}}
+.note{color:#8b949e;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
+.stat{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:16px;text-align:center}
+.stat b{font-size:28px;color:#93c5fd;display:block}.stat span{color:#8b949e;font-size:14px}
+footer{text-align:center;color:#8b949e;padding:30px 16px}
+a{color:#58a6ff}
+</style></head>
+<body>
+<header><nav class="nav"><span class="brand">xf8410</span>
+<a href="../">主页</a><a href="../race/">赛道模拟器</a><a class="active" href="./">Q版工作室</a><a href="../#projects">项目</a><a href="../#blog">博客</a>
+<a href="https://github.com/xf8410">GitHub</a></nav></header>
+<main>
+<div class="hero">
+<img src="../assets/tokai-teio-running.gif" alt="东海帝王奔跑动画（模型来自 daftuyda 的 Chibi Studio）">
+<h1>Q版马娘工作室</h1>
+<p class="sub">Chibi Studio 中文模块：在浏览器里选赛马娘 Q 版角色和服装，挑动作与表情，布置舞台和灯光，最后导出透明 PNG 或循环 GIF。不用安装，打开就能用。本页界面与说明全中文翻译，工具本体来自 daftuyda。</p>
+<div class="badges">
+<a href="#studio">在本页直接使用</a>
+<a class="alt" href="https://chibi.daftuyda.moe/">打开原站</a>
+<a class="alt" href="https://github.com/daftuyda/chibi-studio">原仓库</a>
+</div></div>
+
+<section class="card" id="studio"><h2>在线使用（原站嵌入）</h2>
+<p>下面嵌的就是原站本体，操作和原站完全一样；看不懂英文按钮时，对照本页下面的「界面中文对照表」。手机上如果嵌入区不好操作，点上面「打开原站」全屏用。</p>
+<iframe src="https://chibi.daftuyda.moe/" title="Chibi Studio 原站" loading="lazy" allowfullscreen></iframe>
+<p class="note">嵌入加载慢或空白时直接打开原站：<a href="https://chibi.daftuyda.moe/">https://chibi.daftuyda.moe/</a>（复制到 Via 浏览器打开也可以）。</p>
+</section>
+
+<section class="card"><h2>角色库有多大</h2>
+<div class="grid">
+<div class="stat"><b>135</b><span>日服角色</span></div>
+<div class="stat"><b>270</b><span>日服服装</span></div>
+<div class="stat"><b>69 / 109</b><span>国际服角色 / 服装</span></div>
+<div class="stat"><b>112–117</b><span>每套服装的动作数</span></div>
+<div class="stat"><b>24</b><span>表情数</span></div>
+</div>
+<p style="margin-top:12px">右上角地球按钮切换<b>国际服 / 日服</b>角色库：两边用的是同一批日服模型，国际服只显示那边已实装的角色和服装，日服显示全部。东海帝王有 3 套：决胜服「トップ・オブ・ジョイフル」、 「ビヨンド・ザ・ホライズン」、「紫雲の夢見取り」，本页顶部的奔跑动图就是用它导出的。</p>
+</section>
+
+<section class="card"><h2>怎么用（一步一步）</h2>
+<ol>
+<li><b>选角色</b>：右侧「角色」区先切到日服（地球按钮），搜索框输入英文或日文名（东海帝王是 <code>Tokai Teio</code>），再选服装。也可以点「打开 GLB 文件」载入自己的模型文件，文件只在浏览器里打开、不上传。</li>
+<li><b>选动作</b>：「动作」区浏览全部动作，每套服装 112–117 个，奔跑动作名是 <code>anm_min_eve_type00_run00_loop</code>。可以暂停、拖进度、改播放速度（0.5× / 1× / 1.5× / 2×）。</li>
+<li><b>选表情</b>：「表情」区 24 种表情，可开「表情跟随动作」和「自然眨眼」。</li>
+<li><b>头发衣服物理</b>：「次级运动」开关让袖子、头发、衣服跟着动，用的是模型自带的布料数据。</li>
+<li><b>布置舞台</b>：「你的舞台」区选背景（纯色 / 渐变 / 自己的图片 / 透明），开关平台、阴影、地面网格，调平台颜色大小；「灯光」区调补光、主光、光色、方向和高度，关灯保留贴图原色。</li>
+<li><b>转相机</b>：拖动旋转，右键拖动平移，滚轮或双指缩放；方向键移动相机；「移动」按钮把拖动改成移相机；也可开「相机缓慢环绕」，顶部米浴吉祥物同款环绕效果。</li>
+<li><b>导出</b>：「保存 PNG」出透明底图片（边缘平滑）；「制作 GIF」选形状（方形 / 竖版 / 横版）、尺寸（256 / 512 / 768 像素）、帧率（10 / 20 / 25 fps）、时长（一个动作周期 / 2 / 4 / 6 / 10 秒，最长 20 秒），可勾「包含相机完整转一圈」，然后「下载 GIF」。GIF 透明是硬边缘，想要平滑透明边缘用 PNG。</li>
+</ol>
+<p class="note">界面主题（深色 / 浅色）和舞台设置会记在浏览器里；你打开的角色文件和背景图都在本地处理，不上传服务器。</p>
+</section>
+
+<section class="card"><h2>界面中文对照表</h2>
+<p>原站按钮是英文，逐个对照如下，照着找就行：</p>
+<table>
+<tr><th>原站英文</th><th>中文意思</th></tr>
+<tr><td>Global / JP（地球按钮）</td><td>切换国际服 / 日服角色库</td></tr>
+<tr><td>Dark mode</td><td>深色模式开关</td></tr>
+<tr><td>Your chibi goes here</td><td>你的 Q 版角色在这里（舞台标题）</td></tr>
+<tr><td>Add your first chibi</td><td>添加你的第一个 Q 版角色</td></tr>
+<tr><td>Open a GLB file</td><td>打开 GLB 模型文件</td></tr>
+<tr><td>Move</td><td>移动（拖动改成移相机）</td></tr>
+<tr><td>Drag to orbit · Right-drag to move · Scroll to zoom</td><td>拖动旋转 · 右键拖动平移 · 滚轮缩放</td></tr>
+<tr><td>Model details / No character loaded</td><td>模型详情 / 还没载入角色</td></tr>
+<tr><td>Reset view</td><td>重置视角</td></tr>
+<tr><td>Save PNG</td><td>保存 PNG 图片</td></tr>
+<tr><td>Create GIF ↗</td><td>制作 GIF 动图</td></tr>
+<tr><td>Character / Find a character…</td><td>角色 / 搜索角色</td></tr>
+<tr><td>Outfit / Choose a character first</td><td>服装 / 先选角色</td></tr>
+<tr><td>Motion / Browse motions / All motions</td><td>动作 / 浏览动作 / 全部动作</td></tr>
+<tr><td>Animation / Playback speed</td><td>动画 / 播放速度</td></tr>
+<tr><td>Expression</td><td>表情</td></tr>
+<tr><td>Match expression to motion</td><td>表情跟随动作</td></tr>
+<tr><td>Natural blinking</td><td>自然眨眼</td></tr>
+<tr><td>Secondary motion / Hair &amp; clothing physics</td><td>次级运动 / 头发与衣服物理</td></tr>
+<tr><td>Your stage / Reset</td><td>你的舞台 / 重置</td></tr>
+<tr><td>Background：Solid colour / Colour gradient / My own image / Transparent</td><td>背景：纯色 / 颜色渐变 / 自己的图片 / 透明</td></tr>
+<tr><td>Colour / Second colour / Background image</td><td>颜色 / 第二颜色 / 背景图片</td></tr>
+<tr><td>Show platform / Platform colour / Platform size</td><td>显示平台 / 平台颜色 / 平台大小</td></tr>
+<tr><td>Cast shadows / Show floor grid</td><td>投射阴影 / 显示地面网格</td></tr>
+<tr><td>Slow camera orbit</td><td>相机缓慢环绕</td></tr>
+<tr><td>Lighting / Light the character</td><td>灯光 / 给角色打光</td></tr>
+<tr><td>Fill light / Main light / Light colour</td><td>补光 / 主光 / 光的颜色</td></tr>
+<tr><td>Direction / Height</td><td>方向 / 高度</td></tr>
+<tr><td>Shape：Square / Portrait / Landscape</td><td>GIF 形状：方形 / 竖版 / 横版</td></tr>
+<tr><td>Size：Small 256 / Medium 512 / Large 768 px</td><td>GIF 尺寸：小 256 / 中 512 / 大 768 像素</td></tr>
+<tr><td>Frame rate：10 / 20 / 25 fps</td><td>帧率：10 文件小 / 20 均衡 / 25 更流畅</td></tr>
+<tr><td>Length：One animation cycle / 2–10 seconds</td><td>时长：一个动作周期 / 2–10 秒</td></tr>
+<tr><td>Include one full camera turn</td><td>包含相机完整转一圈</td></tr>
+<tr><td>Download GIF ↓ / Cancel export</td><td>下载 GIF / 取消导出</td></tr>
+<tr><td>Created in your browser. Your uploaded files stay private.</td><td>在你的浏览器里生成，你上传的文件不会外传</td></tr>
+</table>
+</section>
+
+<section class="card"><h2>本地运行（想自己部署再看）</h2>
+<p>需要 Python 3.10 以上和支持 WebGL 2 的浏览器。克隆原仓库后在项目目录运行：</p>
+<pre><code>git lfs install
+git lfs pull
+python viewer.py</code></pre>
+<p>然后打开 <code>http://localhost:8084</code>。模型库在仓库 <code>models/</code> 里，用 Git LFS 存，完整库好几个 GB；不拉 LFS 模型只是指针文件、载不出来。换角色库目录用 <code>python viewer.py --models /路径</code>。生成静态站点用 <code>python build_static.py --output .local/site</code>，静态站不需要 Python 宿主，GIF 渲染在访客浏览器里完成。</p>
+<p class="note">每套服装一个文件夹，含 manifest.json（名字、动作、表情清单）、model.glb（网格、贴图、骨骼、动画）、physics.json（布料参数）。浏览器按需加载选中的服装，不用装游戏也能看。</p>
+</section>
+
+<section class="card"><h2>来源与说明</h2>
+<ul>
+<li>工具与模型：<a href="https://github.com/daftuyda/chibi-studio">daftuyda/chibi-studio</a>，原站 <a href="https://chibi.daftuyda.moe/">chibi.daftuyda.moe</a>，本页为中文翻译与使用说明，嵌入的是原站本体，未复制模型文件。</li>
+<li>角色版权归 Cygames，同人非商用展示；导出的图片动图请勿商用售卖。</li>
+<li>本页顶部东海帝王奔跑动图由该工具同款管线导出（1200×630、120 帧、透明底、相机环绕）。</li>
+</ul>
+</section>
+</main>
+<footer>© 2026 xf8410 · Q版马娘工作室中文模块 · 工具来自 daftuyda</footer>
+</body></html>
