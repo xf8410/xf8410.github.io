@@ -1,138 +1,131 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Q版马娘工作室 Chibi Studio 中文版 · xf8410 博客</title>
-<meta name="description" content="Chibi Studio 中文模块：浏览器里选赛马娘Q版角色与服装、动作与表情、舞台与灯光，导出透明PNG与循环GIF。界面全中文对照与使用教程。">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#e6edf3;line-height:1.8}
-header{background:rgba(13,17,23,.92);position:sticky;top:0;z-index:10;border-bottom:1px solid #30363d}
-.nav{max-width:1080px;margin:auto;padding:0 16px;display:flex;gap:24px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
-.nav .brand{font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav a{color:#e6edf3;text-decoration:none}.nav a.active{border-bottom:3px solid #2f81f7;font-weight:700}
-main{max-width:980px;margin:28px auto;padding:0 16px 48px}
-.hero{text-align:center}.hero img{height:170px;width:auto}
-h1{font-size:32px;margin:8px 0}.sub{color:#8b949e;max-width:760px;margin:auto}
-.badges{margin:18px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.badges a{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;text-decoration:none;padding:9px 18px;border-radius:999px;font-weight:600}
-.badges a.alt{background:#21262d;border:1px solid #30363d}
-.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:24px;margin-top:22px}
-h2{font-size:23px;margin-bottom:12px}h3{font-size:18px;margin:16px 0 6px;color:#93c5fd}
-p,li{color:#c9d1d9}ul,ol{padding-left:22px}
-table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #30363d;padding:9px 12px;text-align:left;vertical-align:top}
-th{background:#1c2128;color:#fff}td:first-child{color:#8b949e;white-space:nowrap}
-code{color:#d2a8ff;background:#0d1117;padding:1px 6px;border-radius:6px}
-pre{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:14px;overflow-x:auto;margin:10px 0}
-pre code{background:none;padding:0}
-iframe{width:100%;height:820px;border:1px solid #30363d;border-radius:14px;background:#fff}
-@media(max-width:700px){iframe{height:900px}td:first-child{white-space:normal}}
-.note{color:#8b949e;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
-.stat{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:16px;text-align:center}
-.stat b{font-size:28px;color:#93c5fd;display:block}.stat span{color:#8b949e;font-size:14px}
-footer{text-align:center;color:#8b949e;padding:30px 16px}
-a{color:#58a6ff}
-</style><link rel="stylesheet" href="../assets/theme.css"><script src="../assets/theme.js"></script></head>
+<!doctype html>
+<html lang="zh-CN" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Q版马娘工作室 — 在浏览器里选赛马娘Q版角色与服装、动作与表情、舞台与灯光，导出透明PNG与循环GIF。">
+  <link rel="canonical" href="https://xf8410.github.io/chibi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chibi Studio">
+  <meta property="og:title" content="Q版马娘工作室">
+  <meta property="og:description" content="赛马娘Q版3D角色、动作表情、可布置舞台与GIF导出，打开浏览器就能用。">
+  <meta property="og:url" content="https://xf8410.github.io/chibi/">
+  <meta property="og:image" content="https://xf8410.github.ioassets/tokai-teio-running.gif">
+  <meta property="og:image:type" content="image/gif">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="东海帝王在透明背景上奔跑，相机环绕拍摄。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Q版马娘工作室">
+  <meta name="twitter:description" content="赛马娘Q版3D角色、动作表情、可布置舞台与GIF导出，打开浏览器就能用。">
+  <meta name="twitter:image" content="https://xf8410.github.ioassets/tokai-teio-running.gif">
+  <meta name="twitter:image:alt" content="东海帝王在透明背景上奔跑，相机环绕拍摄。">
+  <title>Q版马娘工作室 · xf8410 博客</title>
+  <link rel="icon" href="data:,">
+  <script src="assets/ui-theme.js"></script>
+  <link rel="stylesheet" href="assets/chibi-viewer.css">
+  <script type="importmap">{"imports":{"three":"assets/vendor/three/three.module.min.js","three/addons/":"assets/vendor/three/addons/"}}</script>
+  <script type="module" src="assets/chibi-viewer.js"></script>
+</head>
 <body>
-<header><nav class="nav"><span class="brand">xf8410</span>
-<a href="../">主页</a><a href="../race/">赛道模拟器</a><a class="active" href="./">Q版工作室</a><a href="../#projects">项目</a><a href="../#blog">博客</a>
-<a href="https://github.com/xf8410">GitHub</a></nav></header>
-<main>
-<div class="hero">
-<img src="../assets/tokai-teio-running.gif" alt="东海帝王奔跑动画（模型来自 daftuyda 的 Chibi Studio）">
-<h1>Q版马娘工作室</h1>
-<p class="sub">Chibi Studio 中文模块：在浏览器里选赛马娘 Q 版角色和服装，挑动作与表情，布置舞台和灯光，最后导出透明 PNG 或循环 GIF。不用安装，打开就能用。本页界面与说明全中文翻译，工具本体来自 daftuyda。</p>
-<div class="badges">
-<a href="#studio">在本页直接使用</a>
-<a class="alt" href="https://chibi.daftuyda.moe/">打开原站</a>
-<a class="alt" href="https://github.com/daftuyda/chibi-studio">原仓库</a>
-</div></div>
-
-<section class="card" id="studio"><h2>在线使用（原站嵌入）</h2>
-<p>下面嵌的就是原站本体，操作和原站完全一样；看不懂英文按钮时，对照本页下面的「界面中文对照表」。手机上如果嵌入区不好操作，点上面「打开原站」全屏用。</p>
-<iframe src="https://chibi.daftuyda.moe/" title="Chibi Studio 原站" loading="lazy" allowfullscreen></iframe>
-<p class="note">嵌入加载慢或空白时直接打开原站：<a href="https://chibi.daftuyda.moe/">https://chibi.daftuyda.moe/</a>（复制到 Via 浏览器打开也可以）。</p>
-</section>
-
-<section class="card"><h2>角色库有多大</h2>
-<div class="grid">
-<div class="stat"><b>135</b><span>日服角色</span></div>
-<div class="stat"><b>270</b><span>日服服装</span></div>
-<div class="stat"><b>69 / 109</b><span>国际服角色 / 服装</span></div>
-<div class="stat"><b>112–117</b><span>每套服装的动作数</span></div>
-<div class="stat"><b>24</b><span>表情数</span></div>
-</div>
-<p style="margin-top:12px">右上角地球按钮切换<b>国际服 / 日服</b>角色库：两边用的是同一批日服模型，国际服只显示那边已实装的角色和服装，日服显示全部。东海帝王有 3 套：决胜服「トップ・オブ・ジョイフル」、 「ビヨンド・ザ・ホライズン」、「紫雲の夢見取り」，本页顶部的奔跑动图就是用它导出的。</p>
-</section>
-
-<section class="card"><h2>怎么用（一步一步）</h2>
-<ol>
-<li><b>选角色</b>：右侧「角色」区先切到日服（地球按钮），搜索框输入英文或日文名（东海帝王是 <code>Tokai Teio</code>），再选服装。也可以点「打开 GLB 文件」载入自己的模型文件，文件只在浏览器里打开、不上传。</li>
-<li><b>选动作</b>：「动作」区浏览全部动作，每套服装 112–117 个，奔跑动作名是 <code>anm_min_eve_type00_run00_loop</code>。可以暂停、拖进度、改播放速度（0.5× / 1× / 1.5× / 2×）。</li>
-<li><b>选表情</b>：「表情」区 24 种表情，可开「表情跟随动作」和「自然眨眼」。</li>
-<li><b>头发衣服物理</b>：「次级运动」开关让袖子、头发、衣服跟着动，用的是模型自带的布料数据。</li>
-<li><b>布置舞台</b>：「你的舞台」区选背景（纯色 / 渐变 / 自己的图片 / 透明），开关平台、阴影、地面网格，调平台颜色大小；「灯光」区调补光、主光、光色、方向和高度，关灯保留贴图原色。</li>
-<li><b>转相机</b>：拖动旋转，右键拖动平移，滚轮或双指缩放；方向键移动相机；「移动」按钮把拖动改成移相机；也可开「相机缓慢环绕」，顶部米浴吉祥物同款环绕效果。</li>
-<li><b>导出</b>：「保存 PNG」出透明底图片（边缘平滑）；「制作 GIF」选形状（方形 / 竖版 / 横版）、尺寸（256 / 512 / 768 像素）、帧率（10 / 20 / 25 fps）、时长（一个动作周期 / 2 / 4 / 6 / 10 秒，最长 20 秒），可勾「包含相机完整转一圈」，然后「下载 GIF」。GIF 透明是硬边缘，想要平滑透明边缘用 PNG。</li>
-</ol>
-<p class="note">界面主题（深色 / 浅色）和舞台设置会记在浏览器里；你打开的角色文件和背景图都在本地处理，不上传服务器。</p>
-</section>
-
-<section class="card"><h2>界面中文对照表</h2>
-<p>原站按钮是英文，逐个对照如下，照着找就行：</p>
-<table>
-<tr><th>原站英文</th><th>中文意思</th></tr>
-<tr><td>Global / JP（地球按钮）</td><td>切换国际服 / 日服角色库</td></tr>
-<tr><td>Dark mode</td><td>深色模式开关</td></tr>
-<tr><td>Your chibi goes here</td><td>你的 Q 版角色在这里（舞台标题）</td></tr>
-<tr><td>Add your first chibi</td><td>添加你的第一个 Q 版角色</td></tr>
-<tr><td>Open a GLB file</td><td>打开 GLB 模型文件</td></tr>
-<tr><td>Move</td><td>移动（拖动改成移相机）</td></tr>
-<tr><td>Drag to orbit · Right-drag to move · Scroll to zoom</td><td>拖动旋转 · 右键拖动平移 · 滚轮缩放</td></tr>
-<tr><td>Model details / No character loaded</td><td>模型详情 / 还没载入角色</td></tr>
-<tr><td>Reset view</td><td>重置视角</td></tr>
-<tr><td>Save PNG</td><td>保存 PNG 图片</td></tr>
-<tr><td>Create GIF ↗</td><td>制作 GIF 动图</td></tr>
-<tr><td>Character / Find a character…</td><td>角色 / 搜索角色</td></tr>
-<tr><td>Outfit / Choose a character first</td><td>服装 / 先选角色</td></tr>
-<tr><td>Motion / Browse motions / All motions</td><td>动作 / 浏览动作 / 全部动作</td></tr>
-<tr><td>Animation / Playback speed</td><td>动画 / 播放速度</td></tr>
-<tr><td>Expression</td><td>表情</td></tr>
-<tr><td>Match expression to motion</td><td>表情跟随动作</td></tr>
-<tr><td>Natural blinking</td><td>自然眨眼</td></tr>
-<tr><td>Secondary motion / Hair &amp; clothing physics</td><td>次级运动 / 头发与衣服物理</td></tr>
-<tr><td>Your stage / Reset</td><td>你的舞台 / 重置</td></tr>
-<tr><td>Background：Solid colour / Colour gradient / My own image / Transparent</td><td>背景：纯色 / 颜色渐变 / 自己的图片 / 透明</td></tr>
-<tr><td>Colour / Second colour / Background image</td><td>颜色 / 第二颜色 / 背景图片</td></tr>
-<tr><td>Show platform / Platform colour / Platform size</td><td>显示平台 / 平台颜色 / 平台大小</td></tr>
-<tr><td>Cast shadows / Show floor grid</td><td>投射阴影 / 显示地面网格</td></tr>
-<tr><td>Slow camera orbit</td><td>相机缓慢环绕</td></tr>
-<tr><td>Lighting / Light the character</td><td>灯光 / 给角色打光</td></tr>
-<tr><td>Fill light / Main light / Light colour</td><td>补光 / 主光 / 光的颜色</td></tr>
-<tr><td>Direction / Height</td><td>方向 / 高度</td></tr>
-<tr><td>Shape：Square / Portrait / Landscape</td><td>GIF 形状：方形 / 竖版 / 横版</td></tr>
-<tr><td>Size：Small 256 / Medium 512 / Large 768 px</td><td>GIF 尺寸：小 256 / 中 512 / 大 768 像素</td></tr>
-<tr><td>Frame rate：10 / 20 / 25 fps</td><td>帧率：10 文件小 / 20 均衡 / 25 更流畅</td></tr>
-<tr><td>Length：One animation cycle / 2–10 seconds</td><td>时长：一个动作周期 / 2–10 秒</td></tr>
-<tr><td>Include one full camera turn</td><td>包含相机完整转一圈</td></tr>
-<tr><td>Download GIF ↓ / Cancel export</td><td>下载 GIF / 取消导出</td></tr>
-<tr><td>Created in your browser. Your uploaded files stay private.</td><td>在你的浏览器里生成，你上传的文件不会外传</td></tr>
-</table>
-</section>
-
-<section class="card"><h2>本地运行（想自己部署再看）</h2>
-<p>需要 Python 3.10 以上和支持 WebGL 2 的浏览器。克隆原仓库后在项目目录运行：</p>
-<pre><code>git lfs install
-git lfs pull
-python viewer.py</code></pre>
-<p>然后打开 <code>http://localhost:8084</code>。模型库在仓库 <code>models/</code> 里，用 Git LFS 存，完整库好几个 GB；不拉 LFS 模型只是指针文件、载不出来。换角色库目录用 <code>python viewer.py --models /路径</code>。生成静态站点用 <code>python build_static.py --output .local/site</code>，静态站不需要 Python 宿主，GIF 渲染在访客浏览器里完成。</p>
-<p class="note">每套服装一个文件夹，含 manifest.json（名字、动作、表情清单）、model.glb（网格、贴图、骨骼、动画）、physics.json（布料参数）。浏览器按需加载选中的服装，不用装游戏也能看。</p>
-</section>
-
-<section class="card"><h2>来源与说明</h2>
-<ul>
-<li>工具与模型：<a href="https://github.com/daftuyda/chibi-studio">daftuyda/chibi-studio</a>，原站 <a href="https://chibi.daftuyda.moe/">chibi.daftuyda.moe</a>，本页为中文翻译与使用说明，嵌入的是原站本体，未复制模型文件。</li>
-<li>角色版权归 Cygames，同人非商用展示；导出的图片动图请勿商用售卖。</li>
-<li>本页顶部东海帝王奔跑动图由该工具同款管线导出（1200×630、120 帧、透明底、相机环绕）。</li>
-</ul>
-</section>
-</main>
-<footer>© 2026 xf8410 · Q版马娘工作室中文模块 · 工具来自 daftuyda</footer>
-</body></html>
+  <header class="topbar">
+    <div class="brand">
+      <button id="studio-logo" class="brand-mascot" type="button" aria-label="暂停米浴吉祥物动画" title="暂停吉祥物动画" disabled hidden></button>
+      <h1><a href="./">Q版马娘工作室</a></h1>
+    </div>
+    <div class="topbar-actions">
+    <a class="appearance-toggle" href="../" aria-label="回博客主页" title="回博客主页"><span>← 博客主页</span></a>
+    <button id="library-toggle" class="appearance-toggle library-toggle" type="button" aria-label="切换到日服角色库" title="切换到日服角色库" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg>
+      <span id="library-region-label">国际服</span>
+    </button>
+    <a id="github-link" class="appearance-toggle" href="https://github.com/xf8410/chibi-studio" target="_blank" rel="noopener noreferrer" aria-label="汉化版仓库（上游 daftuyda/chibi-studio）" title="汉化版仓库（上游 daftuyda/chibi-studio）">
+      <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.3-5.467-1.332-5.467-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.52 11.52 0 0 1 3-.404c1.02.005 2.045.138 3 .404 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button id="ui-theme-toggle" class="appearance-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式">
+      <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.1 14.2A8.4 8.4 0 0 1 9.8 3.9a8.4 8.4 0 1 0 10.3 10.3Z"/></svg>
+      <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      <span id="ui-theme-label">深色模式</span>
+    </button>
+    </div>
+  </header>
+  <main>
+    <div class="studio">
+      <section class="stage-card" aria-label="3D角色预览">
+        <div class="stage-heading"><h2 id="stage-name">你的Q版马娘在这里</h2></div>
+        <div id="viewport" tabindex="0" aria-label="3D视图。拖动旋转，右键拖动平移，滚轮或双指缩放，方向键移动相机。">
+          <div class="camera-controls" role="group" aria-label="移动相机">
+            <button id="camera-pan-mode" type="button" aria-pressed="false" title="拖动改为平移相机（不旋转）" disabled>移动</button>
+            <div class="camera-pad">
+              <button type="button" data-pan="up" aria-label="相机上移" title="相机上移" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+              <button type="button" data-pan="left" aria-label="相机左移" title="相机左移" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <button type="button" data-pan="right" aria-label="相机右移" title="相机右移" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+              <button type="button" data-pan="down" aria-label="相机下移" title="相机下移" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+            </div>
+          </div>
+          <span id="status" class="sr-only" role="status">准备中</span>
+          <div id="empty-state" class="empty-state"><div class="empty-icon">✦</div><h3>添加你的第一个Q版马娘</h3><p>打开一个为浏览器导出的角色文件。<br>文件只在浏览器里打开，不上传。</p><button id="empty-open" class="primary">打开 GLB 文件</button><p class="empty-note">角色库里的角色会自动出现在这里。</p></div>
+          <div id="loading" class="loading" hidden><span class="spinner"></span><p id="loading-text">正在准备角色…</p></div>
+          <div id="message" class="message" role="alert" hidden></div>
+        </div>
+        <div class="stage-footer"><div class="stage-meta"><span>拖动旋转 <b>·</b> 右键拖动平移 <b>·</b> 滚轮缩放</span><details class="model-info"><summary>模型详情</summary><p id="model-details">还没有加载角色。</p></details></div><div class="stage-actions"><button id="reset-camera" class="quiet" disabled>重置视角</button><button id="save-image" class="quiet" disabled>保存 PNG</button><button id="save-gif" class="export-button" disabled>制作 GIF ↗</button></div></div>
+      </section>
+      <aside class="controls" aria-label="角色控制面板">
+        <div class="control-group character-group">
+        <section class="control-card character-card"><div class="section-title"><h2>角色</h2><button id="refresh-models" class="icon-button" aria-label="刷新角色列表" title="刷新角色列表">↻</button></div><input id="character-search" type="search" placeholder="搜索角色（中文/日文/英文）…" aria-label="搜索角色"><label for="character">角色</label><select id="character" disabled><option>暂无角色</option></select><label for="outfit" class="field-label">服装</label><select id="outfit" disabled><option>先选一个角色</option></select><p id="library-count" class="help">正在读取角色库…</p><button id="open-model" class="secondary">＋ 打开 GLB 文件</button><input id="model-file" type="file" accept=".glb,model/gltf-binary" hidden></section>
+        <section class="control-card motion-card"><div class="section-title"><h2>动作</h2><span id="clip-count" class="count">0 个动作</span></div><label for="motion-category">动作分类</label><select id="motion-category" disabled><option value="">全部动作</option></select><label for="animation" class="field-label">动作</label><select id="animation" disabled><option>先加载一个角色</option></select><div class="playback"><button id="play-pause" class="play-button" data-playing="true" type="button" disabled aria-label="暂停动作" title="暂停动作">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5.2a1.1 1.1 0 0 0-1.7.9v11.8a1.1 1.1 0 0 0 1.7.9l9-5.9a1.1 1.1 0 0 0 0-1.8Z"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>
+          </button><input id="timeline" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="动作进度"><output id="time-label">0:00</output></div><div class="speed-line"><label for="speed">播放速度</label><select id="speed" disabled><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section>
+        </div>
+        <div class="control-group expression-group">
+        <section class="control-card expression-card"><div class="section-title"><h2>表情</h2></div><div id="expressions" class="expression-grid"></div><label class="toggle"><input id="match-expression" type="checkbox" checked disabled><span>表情跟随动作</span></label><label class="toggle"><input id="blink" type="checkbox" checked disabled><span>自然眨眼</span></label><p id="face-note" class="help">加载带表情数据的Q版模型后，这里可以选表情。</p></section>
+        <section class="control-card physics-card"><div class="section-title"><h2>次级运动</h2></div><label class="toggle"><input id="cloth-physics" type="checkbox" checked disabled><span>头发与衣服物理</span></label><p id="physics-note" class="help">加载角色后会检查它的布料物理数据。</p></section>
+        </div>
+        <div class="control-group stage-group">
+        <section class="control-card stage-controls"><div class="section-title"><h2>你的舞台</h2><button id="reset-stage" class="quiet reset-stage">重置</button></div>
+          <div class="swatches" role="group" aria-label="舞台配色"><button class="swatch lilac" data-theme="lilac" aria-label="淡紫舞台" aria-pressed="true"></button><button class="swatch peach" data-theme="peach" aria-label="蜜桃舞台" aria-pressed="false"></button><button class="swatch mint" data-theme="mint" aria-label="薄荷舞台" aria-pressed="false"></button><button class="swatch night" data-theme="night" aria-label="夜色舞台" aria-pressed="false"></button></div>
+          <label for="background-mode" class="field-label">背景</label><select id="background-mode"><option value="solid">纯色</option><option value="gradient">颜色渐变</option><option value="image">自己的图片</option><option value="transparent">透明</option></select>
+          <div id="background-colors" class="color-fields"><label>颜色 <input id="background-color" type="color" value="#eeebf7"></label><label id="gradient-color" hidden>第二种颜色 <input id="background-color-2" type="color" value="#d8c8f0"></label></div>
+          <div id="background-image-field" hidden><label for="background-image" class="field-label">背景图片</label><input id="background-image" type="file" accept="image/png,image/jpeg,image/webp"><p id="background-image-note" class="help"></p></div>
+          <label class="toggle"><input id="show-platform" type="checkbox" checked><span>显示平台</span></label>
+          <div id="platform-controls"><div class="color-fields"><label>平台颜色 <input id="platform-color" type="color" value="#e1d9ed"></label></div><label for="platform-size" class="range-label">平台大小 <output for="platform-size">1</output></label><input id="platform-size" type="range" min="0.6" max="1.6" step="0.05" value="1"></div>
+          <label class="toggle"><input id="show-shadows" type="checkbox" checked><span>投射阴影</span></label>
+          <label class="toggle"><input id="show-grid" type="checkbox"><span>显示地面网格</span></label>
+          <label class="toggle"><input id="turntable" type="checkbox" disabled><span>相机缓慢环绕</span></label>
+        </section>
+        <section class="control-card lighting-card"><div class="section-title"><h2>灯光</h2></div>
+          <label class="toggle"><input id="studio-lighting" type="checkbox"><span>给角色打光</span></label><p class="help">打开舞台灯光可以用光影塑造角色；关掉则保留贴图原色。</p>
+          <div id="lighting-controls" hidden>
+            <div class="lighting-range"><label for="ambient-light" class="range-label">补光 <output for="ambient-light">1.8</output></label><input id="ambient-light" type="range" min="0" max="4" step="0.1" value="1.8"></div>
+            <div class="lighting-range"><label for="key-light" class="range-label">主光 <output for="key-light">2.4</output></label><input id="key-light" type="range" min="0" max="6" step="0.1" value="2.4"></div>
+            <div class="color-fields"><label>光的颜色 <input id="light-color" type="color" value="#ffffff"></label></div>
+            <div class="lighting-range"><label for="light-direction" class="range-label">方向 <output for="light-direction">37°</output></label><input id="light-direction" type="range" min="-180" max="180" step="1" value="37"></div>
+            <div class="lighting-range"><label for="light-height" class="range-label">高度 <output for="light-height">47°</output></label><input id="light-height" type="range" min="10" max="85" step="1" value="47"></div>
+          </div>
+        </section>
+        </div>
+      </aside>
+    </div>
+    <footer class="page-footer"><span id="repository-link-slot">汉化版：克隆自 daftuyda/chibi-studio，界面与动作名全中文；角色版权归 Cygames，同人非商用。 <a href="../">← 回博客主页</a> · <a href="https://github.com/xf8410/chibi-studio">汉化仓库</a> · <a href="https://github.com/daftuyda/chibi-studio">上游仓库</a></span></footer>
+  </main>
+  <dialog id="gif-dialog" aria-labelledby="gif-title">
+    <div class="dialog-title"><div><p class="eyebrow">做一个小循环留着</p><h2 id="gif-title">制作 GIF</h2></div><button id="gif-close" type="button" class="icon-button" aria-label="关闭 GIF 导出">×</button></div>
+    <form id="gif-form">
+      <fieldset id="gif-settings"><div class="export-fields">
+        <label>形状<select id="gif-shape"><option value="square">方形</option><option value="portrait">竖版</option><option value="wide">横版</option></select></label>
+        <label>尺寸<select id="gif-size"><option value="256">小 · 256 像素</option><option value="512" selected>中 · 512 像素</option><option value="768">大 · 768 像素</option></select></label>
+        <label>帧率<select id="gif-fps"><option value="10">10 fps · 文件更小</option><option value="20" selected>20 fps · 均衡</option><option value="25">25 fps · 更流畅</option></select></label>
+        <label>时长<select id="gif-duration"><option value="loop">一个动作周期</option><option value="2">2 秒</option><option value="4">4 秒</option><option value="6">6 秒</option><option value="10">10 秒</option></select></label>
+      </div><label class="toggle"><input id="gif-orbit" type="checkbox"><span>包含相机完整转一圈</span></label></fieldset>
+      <p id="gif-estimate" class="help"></p><p id="gif-transparency-note" class="help" hidden>GIF 的透明是硬边缘；想要平滑的透明边缘请保存 PNG。</p>
+      <p id="gif-status" role="status">使用你当前的舞台设置。</p><progress id="gif-progress" max="1" value="0" hidden></progress>
+      <div id="gif-result" hidden><img id="gif-preview" alt="导出动画预览"><a id="gif-download" class="primary" download>下载 GIF ↓</a></div>
+      <div class="export-actions"><button id="gif-cancel" type="button" class="secondary" hidden>取消导出</button><button id="gif-start" type="submit" class="primary">制作 GIF</button></div>
+    </form>
+    <p class="help">在你的浏览器里生成，你打开的文件不会上传。</p>
+  </dialog>
+  <noscript>这个工作室需要 JavaScript 才能显示 3D 角色。</noscript>
+</body>
+</html>
