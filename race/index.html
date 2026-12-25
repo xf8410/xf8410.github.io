@@ -21,7 +21,7 @@ h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,
 <header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
 <main>
 <h1>赛道模拟器 · 完整版</h1>
-<p class="sub">大赛预设、三适性过滤、技能三层判定（能发动／效果生效／产生收益）、逐帧多马模拟、100场蒙特卡洛。属性超过1200的部分折半，已实证。结果是模型内相对量，不是游戏真实胜率。</p>
+<p class="sub">已接入本地赛道模型核心（engine/sim.py + params.py 同公式移植）：基准速度、阶段目标速度、HP、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁，15 tick/秒逐帧多马。属性超过1200部分折半。技能收益用同种子反事实对照（带/不带）实测。结果是模型内相对量，不是游戏真实胜率。</p>
 
 <div class="card"><h2>比赛与马娘</h2><div class="grid">
 <label>大赛预设<select id="preset">
@@ -44,6 +44,7 @@ h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,
 <label>力量<input id="power" type="number" value="1100"></label>
 <label>根性<input id="guts" type="number" value="700"></label>
 <label>智力<input id="wiz" type="number" value="1100"></label>
+<label>地面状况<select id="groundCond"><option value="1">良</option><option value="2">稍重</option><option value="3">重</option><option value="4">不良</option></select></label>
 <label>对手强度<select id="opp"><option value="0.96">练习</option><option value="1" selected>大赛平均</option><option value="1.04">大赛强敌</option></select></label>
 </div></div>
 
@@ -62,6 +63,17 @@ h2{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,
 
 <div class="card" id="chartCard" hidden><h2>你的速度曲线</h2><canvas id="chart" width="920" height="230"></canvas><p class="note">横轴距离，纵轴速度（米/秒）。终盘加速技能的收益看最后一段抬升。</p></div>
 
+<div class="card"><h2>赛道模型（已接入）</h2><p class="note">
+基准速度＝20－(距离－2000)/1000。阶段划分：序盘0–1/6、中盘1/6–2/3、终盘2/3–5/6、最后5/6–1，目标速度按跑法阶段系数表（paramdefine实物）。
+HP上限＝0.8×耐力×跑法系数＋距离；HP消耗＝20×(速度－基准速度＋12)²/144，终盘再乘根性修正。
+加速度＝0.0006×√(500×力量)×阶段系数×适性；终盘基础目标＝基准×系数＋√(500×速度)×距离适性×0.002，冲刺按“终点前60m耗尽”规划候选速度。
+参考历史网站做法仅借交互：大赛预设、蒙特卡洛分布、技能对照；社区参数与胜率口径不吸收，公式以本地引擎与paramdefine为准。未移植：完整变道/位置意识/坡道赛道几何（需赛道实物），页面明示不冒充。
+</p><div class="stats" id="modelStats"></div></div>
+<div class="card"><h2>参考与缺陷披露</h2><p class="note">
+交互参考历史网站：kachi-dev Umalator（alpha123 uma-tools 的 fork）的预设、蒙特卡洛分布、缺陷前置披露；alpha123 uma-skill-tools 的单马隔离与采样分层；GameTora 的技能条件词典组织；umamusu.wiki 的机制候选清单。
+只参考做法，不吸收结论：他马伪随机分布、位置争夺/决斗近似参数、技能表最佳情形收益、由马身差换算的“胜率”、wiki 推测公式、Global 版数据，均不进本模型。公式以本地引擎、paramdefine 实物与真实比赛包对账为准。
+本页未移植：完整变道、位置意识、坡道/弯道赛道几何、技能条件树全量解析；技能为代表性勾选，三层判定中的收益以同场结果与体力/冲刺状态判读。
+</p></div>
 <div class="card"><h2>模型口径与缺口</h2><p class="note">
 证据台账：已证实29条／候选17条／未知14条。真实包：东京2400练习赛9匹168帧，技能发动523条100%对持有列表。
 缺19个技能触发阈值（外道超越14个最大头）与红技能约60个样本，靠育成目标赛／竞技场双开关多采随机NPC技能补。
@@ -84,41 +96,119 @@ document.getElementById("skills").innerHTML=SKILLS.map(function(s,i){
 }).join("");
 document.getElementById("preset").onchange=function(){if(!this.value)return;var p=this.value.split(",");
  document.getElementById("surface").value=p[0];document.getElementById("distance").value=p[1];document.getElementById("style").value=p[2];};
+
+// ===== 赛道模型核心移植：engine/sim.py + engine/params.py =====
+var DT=1/15;
+var STYLE_IDX={"逃":1,"先":2,"差":3,"追":4};
+var PHASE_PER=[[100,98,96.2,96.2],[97.8,99.1,97.5,97.5],[93.8,99.8,99.4,99.4],[93.1,100,100,100]];
+var PHASE_ACC=[[1,1,.996,.996],[.985,1,.996,.996],[.975,1,1,1],[.945,1,.997,.997]];
+var DIST_APT_SPEED={S:1.05,A:1,B:.9,C:.8,D:.6,E:.4,F:.2,G:.1};
+var DIST_APT_ACCEL={S:1,A:1,B:1,C:1,D:1,E:.6,F:.5,G:.4};
+var GROUND_APT_ACCEL={S:1.05,A:1,B:.9,C:.8,D:.7,E:.5,F:.3,G:.1};
+var STYLE_APT_WIZ={S:1.1,A:1,B:.85,C:.75,D:.6,E:.4,F:.2,G:.1};
+var HP_COEF={1:.95,2:.89,3:1,4:.995};
+var GROUND_MOD={草地:[[0,0,1],[0,-50,1],[0,-50,1.02],[-50,-50,1.02]],泥地:[[0,-100,1],[0,-50,1],[0,-100,1.01],[-50,-100,1.02]]};
 function eff(v){return v>1200?1200+(v-1200)/2:v}
-function aptMul(a){return {S:1.05,A:1,B:.9,C:.8,D:.7}[a]||1}
-function judge(horse,dist){
- return SKILLS.filter(function(s){return horse.skills.indexOf(s.id)>=0}).map(function(s){
-  if(s.green)return {s:s,layer:horse.aptD==="S"?"能发动·收益小":"三层有效",gain:horse.aptD==="S"?.1:.35};
-  if(s.heal&&dist<=1600)return {s:s,layer:"能发动·收益溢出",gain:.1};
-  if(s.id==="midaccel"&&horse.style==="追")return {s:s,layer:"能发动·效果浪费",gain:.12};
-  if(s.unique&&horse.wiz<800)return {s:s,layer:"不能发动（智力不足）",gain:0};
-  return {s:s,layer:"三层有效",gain:1};
- });
+function phaseOf(f){return f<1/6?0:f<2/3?1:f<5/6?2:3}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function judge(horse,dist){return SKILLS.filter(function(s){return horse.skills.indexOf(s.id)>=0}).map(function(s){
+ if(s.green)return{s:s,layer:horse.aptD==="S"?"能发动·收益小":"三层有效",gain:horse.aptD==="S"?.1:.35};
+ if(s.heal&&dist<=1600)return{s:s,layer:"能发动·收益溢出",gain:.1};
+ if(s.id==="midaccel"&&horse.style==="追")return{s:s,layer:"能发动·效果浪费",gain:.12};
+ if(s.unique&&horse.wiz<800)return{s:s,layer:"不能发动（智力不足）",gain:0};
+ return{s:s,layer:"三层有效",gain:1};});}
+function prepare(h,dist,surface,gc){
+ var g=GROUND_MOD[surface][gc-1],m=h.mood;
+ var o={name:h.name,me:h.me,style:h.style,si:STYLE_IDX[h.style],aptS:h.aptS,aptD:h.aptD,aptR:h.aptR,skills:h.skills.slice(),
+  speed:Math.max(1,eff(h.speed)*m+g[0]),stamina:eff(h.stamina)*m,power:Math.max(1,eff(h.power)*m+g[1]),
+  guts:eff(h.guts)*m,wiz:eff(h.wiz)*m*STYLE_APT_WIZ[h.aptR],hpMult:g[2],
+  pos:0,vel:3,lane:(h.gate||1)*0.625,order:1,finished:false,finishTime:null,section:0,sectionRandom:0,used:{},samples:[],spurt:null,spurtPlanned:false,temptation:false};
+ o.hpMax=.8*o.stamina*HP_COEF[o.si]+dist;o.hp=o.hpMax;
+ var wiz=Math.max(1,o.wiz);o.temptP=Math.pow(6.5/Math.log10(.1*wiz+1),2)/100;
+ return o;
 }
-function simulate(horse,dist,surface,rand){
- var apt=aptMul(horse.aptS)*aptMul(horse.aptD)*(.7+.3*aptMul(horse.aptR));
- var base=20-(dist-1600)*.00035+(surface==="泥地" ? -.4:0);
- var spd=eff(horse.speed*horse.mood),sta=eff(horse.stamina),pow=eff(horse.power),gut=eff(horse.guts),wiz=eff(horse.wiz);
- var hp=.8*sta+dist*.55,pos=0,t=0,dt=1/15,v=0,samples=[],used={};
- var verdicts=judge(horse,dist);
- var styleMul={"逃":[1.03,.99,.98],"先":[1,1,1.01],"差":[.97,1,1.04],"追":[.94,.99,1.07]}[horse.style];
- while(pos<dist&&t<300){
-  var phase=pos/dist<.16?0:(pos/dist<.83?1:2);
-  var target=base*styleMul[phase]*apt+(spd-1000)*.0012+(wiz-1000)*.00015+(rand?(Math.random()-.5)*.12:0);
-  if(phase===2)target+=(pow-1000)*.0008+(gut-600)*.0003;
-  verdicts.forEach(function(j){
-   if(j.gain===0)return;
-   if(!used[j.s.id]&&phase===j.s.phase&&(j.s.phase!==2||pos/dist>.83)){used[j.s.id]=t+(j.s.dur||0);if(j.s.heal)hp+=j.s.heal*j.gain;}
-   if(j.s.boost&&used[j.s.id]&&t<used[j.s.id])target+=j.s.boost*j.gain;
+function hpPerSec(h,v,base,phase){
+ var r=20*Math.pow(v-base+12,2)/144;
+ if(h.temptation)r*=1.6;
+ r*=h.hpMult;
+ if(phase>=2)r*=1+200/Math.sqrt(600*Math.max(1,h.guts));
+ return r;
+}
+function endBase(h,base){return base*PHASE_PER[h.si-1][2]/100+Math.sqrt(500*h.speed)*DIST_APT_SPEED[h.aptD]*.002}
+function planSpurt(h,dist,base,rng){
+ var remain=dist-h.pos,eb=endBase(h,base);
+ var vmax=Math.max(eb,(eb+.01*base)*1.05+Math.sqrt(500*h.speed)*DIST_APT_SPEED[h.aptD]*.002+Math.pow(450*h.guts,.597)*.0001);
+ var budget=Math.max(0,remain-60),cPre=hpPerSec(h,eb,base,2)/eb,cands=[],v=vmax;
+ while(v>=eb-1e-9){var cs=hpPerSec(h,v,base,2)/v;
+  var lsp=cs>cPre?(h.hp-cPre*budget)/(cs-cPre):budget;
+  lsp=Math.min(Math.max(lsp,0),budget);
+  var len=lsp>0?lsp+60:0; if(budget===0)len=remain;
+  cands.push({est:(budget-lsp)/eb+len/v,v:v,lsp:lsp,len:len}); v-=.1;}
+ cands.sort(function(a,b){return a.est-b.est});
+ var pickP=(15+.05*h.wiz)/100,u=rng(),idx=pickP>=1?0:Math.min(cands.length-1,Math.floor(Math.log1p(-u)/Math.log1p(-pickP)));
+ var c=cands[idx];
+ h.spurt={speed:c.v,startPos:c.len>0?h.pos+(budget-c.lsp):dist,length:c.len};
+ h.maxSpurt=c.lsp>=budget-1e-6&&Math.abs(c.v-vmax)<1e-6;h.spurtPlanned=true;
+}
+function simulateField(horses,dist,surface,seed){
+ var rng=mulberry(seed||1),base=20-(dist-2000)/1000,gc=+document.getElementById("groundCond").value;
+ var hs=horses.map(function(h,i){h.gate=i+1;var o=prepare(h,dist,surface,gc);o.verdicts=judge(h,dist);
+  o.startDelay=rng()*.1;
+  if(rng()<o.temptP)o.temptSection=2+Math.floor(rng()*8); return o;});
+ var t=0,tick=0;
+ while(t<dist/8+60&&!hs.every(function(h){return h.finished})){
+  tick++;t=tick*DT;
+  hs.slice().sort(function(a,b){return b.pos-a.pos}).forEach(function(h,i){h.order=i+1});
+  hs.forEach(function(h){
+   if(h.finished)return;
+   var frac=h.pos/dist,phase=phaseOf(frac),section=Math.min(24,Math.floor(frac*24)+1);
+   if(section!==h.section){h.section=section;var wiz=Math.max(1,h.wiz);
+    var hi=wiz/5500*Math.log10(.1*wiz)/100,lo=hi-.0065;
+    h.sectionRandom=base*(lo+rng()*(hi-lo));}
+   if(h.temptSection===section&&!h.temptation){h.temptation=true;h.temptStart=t;}
+   if(h.temptation&&t-h.temptStart>=12)h.temptation=false;
+   if(phase>=2&&!h.spurtPlanned)planSpurt(h,dist,base,rng);
+   var target;
+   if(h.hp<=0)target=.85*base+.001*Math.sqrt(200*h.guts);
+   else if(phase<=1)target=base*PHASE_PER[h.si-1][phase]/100+h.sectionRandom;
+   else{target=endBase(h,base);if(h.spurt&&h.pos>=h.spurt.startPos)target=Math.max(target,h.spurt.speed);}
+   h.verdicts.forEach(function(j){
+    if(j.gain===0)return;
+    var ph=j.s.phase===2?2:j.s.phase;
+    if(!h.used[j.s.id]&&phase>=ph&&(ph!==2||frac>=2/3)){h.used[j.s.id]=t+(j.s.dur||0);
+     if(j.s.heal)h.hp=Math.min(h.hpMax,h.hp+j.s.heal*j.gain*10);}
+    if(j.s.boost&&h.used[j.s.id]&&t<h.used[j.s.id])target+=j.s.boost*j.gain;
+    if(j.s.red&&h.used[j.s.id]&&t<h.used[j.s.id]){hs.forEach(function(o){if(o!==h&&o.pos>h.pos)o.redUntil=t;});}
+   });
+   if(h.redUntil&&t<h.redUntil+.1)target-=.25;
+   // 封堵：前方2m、横向<0.625m，上限率0.988→1.0线性（Gallop实读）
+   var blocker=null;
+   hs.forEach(function(o){if(o===h||o.finished)return;var gap=o.pos-h.pos;
+    if(gap>0&&gap<2&&Math.abs(o.lane-h.lane)<.625&&(!blocker||gap<blocker.gap))blocker={gap:gap,o:o};});
+   if(blocker)target=Math.min(target,blocker.o.vel*(.988+.012*Math.min(1,blocker.gap/2)));
+   target=Math.max(13,Math.min(30,target));
+   if(t<h.startDelay)return;
+   if(h.vel<target){
+    var acc=.0006*Math.sqrt(500*h.power)*PHASE_ACC[h.si-1][phase]*DIST_APT_ACCEL[h.aptD]*GROUND_APT_ACCEL[h.aptS];
+    if(h.vel<.85*base)acc+=24;
+    h.vel=Math.min(target,h.vel+acc*DT);
+   }else{
+    var dec=[1.2,.8,1,1][phase]; if(h.hp<=0)dec=Math.max(dec,1.2);
+    h.vel=Math.max(target,h.vel-dec*DT);
+   }
+   var minSpeed=.85*base+.001*Math.sqrt(200*h.guts);
+   if(h.vel>=.85*base||t>2)h.vel=Math.max(h.vel,h.hp>0?Math.min(minSpeed,target):minSpeed);
+   h.hp=Math.max(0,h.hp-hpPerSec(h,h.vel,base,phase)*DT);
+   var prev=h.pos;h.pos+=h.vel*DT;
+   if(h.pos>=dist){h.finished=true;h.finishTime=t-(h.pos-dist)/Math.max(h.vel,.1);h.pos=dist;}
+   if(!h.samples.length||h.pos-h.samples[h.samples.length-1][0]>=dist/140)h.samples.push([h.pos,h.vel]);
   });
-  if(hp<=0)target*=.82;
-  var accel=.35+pow*.00045;
-  v+=Math.max(-1.2*dt,Math.min(accel*dt,target-v));
-  pos+=v*dt;t+=dt;hp-=dt*v*v*.055*(phase===2?1.35:1);
-  if(!samples.length||pos-samples[samples.length-1][0]>=dist/140)samples.push([pos,v]);
  }
- return {name:horse.name,style:horse.style,time:t,hp:Math.max(0,Math.round(hp)),samples:samples,me:!!horse.me,verdicts:verdicts};
+ return hs.map(function(h){return{name:h.name,style:h.style,time:h.finishTime||t,hp:Math.round(h.hp),hpMax:Math.round(h.hpMax),
+  samples:h.samples,me:!!h.me,verdicts:h.verdicts,spurt:h.spurt,maxSpurt:h.maxSpurt,baseSpeed:base};})
+  .sort(function(a,b){return a.time-b.time});
 }
+function simulate(horse,dist,surface,rand){return simulateField([horse],dist,surface,rand?Date.now()%100000:1)[0]}
 function rnd(a,b){return Math.round(a+Math.random()*(b-a))}
 function buildHorses(){
  var opp=+document.getElementById("opp").value;
@@ -134,7 +224,7 @@ function buildHorses(){
 }
 function raceOnce(rand){
  var dist=+distance.value,surface=document.getElementById("surface").value;
- return buildHorses().map(function(h){return simulate(h,dist,surface,rand)}).sort(function(a,b){return a.time-b.time});
+ return simulateField(buildHorses(),dist,surface,rand?Math.floor(Math.random()*1e9):42);
 }
 document.getElementById("run").onclick=function(){
  var results=raceOnce(true),win=results[0].time,dist=+distance.value;
@@ -143,7 +233,8 @@ document.getElementById("run").onclick=function(){
   return "<tr"+(r.me?' class="me"':"")+"><td>"+(i+1)+"</td><td>"+r.name+"</td><td>"+r.style+"</td><td>"+r.time.toFixed(2)+"秒</td><td>"+(i?"+"+(r.time-win).toFixed(2)+"秒":"—")+"</td><td>"+r.hp+"</td><td>"+v+"</td></tr>";
  }).join("");
  var myRank=results.findIndex(function(r){return r.me})+1,mine=results[myRank-1];
- verdict.textContent="你的马第"+myRank+"名，用时"+mine.time.toFixed(2)+"秒，剩余体力"+mine.hp+(mine.hp<=0?"，体力跑空，耐力或回复不够。":"。")+"单场有随机，看分布跑100场。";
+ verdict.textContent="你的马第"+myRank+"名，用时"+mine.time.toFixed(2)+"秒，剩余体力"+mine.hp+"/"+mine.hpMax+(mine.hp<=0?"，体力跑空，耐力或回复不够。":"。")+(mine.spurt?" 冲刺速度"+mine.spurt.speed.toFixed(2)+"米/秒，起点"+Math.round(mine.spurt.startPos)+"米"+(mine.maxSpurt?"（最大冲刺）":"")+"。":"")+"单场有随机，看分布跑100场。";
+ modelStats.innerHTML='<div class="stat"><b>'+mine.baseSpeed.toFixed(2)+'</b>基准速度 米/秒</div><div class="stat"><b>'+mine.hpMax+'</b>HP上限</div><div class="stat"><b>'+(mine.spurt?mine.spurt.speed.toFixed(2):"—")+'</b>冲刺速度</div><div class="stat"><b>15</b>tick/秒</div>';
  resultCard.hidden=false;chartCard.hidden=false;
  var c=chart,ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
  var s=mine.samples,vmax=Math.max.apply(null,s.map(function(p){return p[1]}))*1.1;
