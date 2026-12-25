@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" role="img" aria-label="马娘小人奔跑动画">
+<style>
+  .bob{animation:bob .45s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+  .legA{transform-origin:360px 150px;animation:swing .45s ease-in-out infinite alternate}
+  .legB{transform-origin:360px 150px;animation:swing .45s ease-in-out infinite alternate-reverse}
+  @keyframes swing{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+  .armA{transform-origin:360px 112px;animation:swing .45s ease-in-out infinite alternate-reverse}
+  .armB{transform-origin:360px 112px;animation:swing .45s ease-in-out infinite alternate}
+  .tail{transform-origin:338px 78px;animation:tail .45s ease-in-out infinite alternate}
+  @keyframes tail{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+  .dash{animation:dash .7s linear infinite}
+  @keyframes dash{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+  .speed{animation:speed .5s linear infinite}
+  @keyframes speed{from{transform:translateX(60px);opacity:.9}to{transform:translateX(-160px);opacity:0}}
+  .spark{animation:spark 1.2s ease-in-out infinite alternate}
+  @keyframes spark{from{opacity:.25}to{opacity:1}}
+</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0d1117"/><stop offset=".55" stop-color="#172554"/><stop offset="1" stop-color="#4c1d95"/>
+  </linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7c4a2d"/><stop offset="1" stop-color="#4a2a18"/>
+  </linearGradient>
+</defs>
+<rect width="720" height="220" rx="24" fill="url(#bg)"/>
+<g fill="#facc15" class="spark">
+  <circle cx="90" cy="42" r="3"/><circle cx="620" cy="36" r="2.5"/><circle cx="540" cy="70" r="2"/><circle cx="160" cy="78" r="2"/>
+</g>
+<g stroke="#93c5fd" stroke-width="3" stroke-linecap="round" class="speed">
+  <line x1="300" y1="86" x2="252" y2="86"/><line x1="292" y1="118" x2="232" y2="118"/><line x1="304" y1="148" x2="262" y2="148"/>
+</g>
+<g class="bob">
+  <!-- 马尾 -->
+  <path class="tail" d="M340 72 C300 84 286 128 302 168 C318 140 330 112 348 92 Z" fill="url(#hair)"/>
+  <!-- 腿 -->
+  <g class="legB"><rect x="350" y="148" width="15" height="48" rx="7" fill="#f2c9a4"/><rect x="346" y="190" width="26" height="11" rx="5" fill="#1e3a8a"/></g>
+  <g class="legA"><rect x="358" y="148" width="15" height="48" rx="7" fill="#ffd9b3"/><rect x="354" y="190" width="26" height="11" rx="5" fill="#2563eb"/></g>
+  <!-- 裙子与上衣 -->
+  <path d="M332 128 L388 128 L402 160 L318 160 Z" fill="#1d4ed8"/>
+  <path d="M336 96 L384 96 L390 132 L330 132 Z" fill="#f8fafc"/>
+  <path d="M336 96 L384 96 L386 112 L334 112 Z" fill="#2563eb"/>
+  <circle cx="360" cy="120" r="6" fill="#facc15"/>
+  <!-- 手臂 -->
+  <g class="armB"><rect x="330" y="108" width="13" height="42" rx="6" fill="#f2c9a4" transform="rotate(18 336 112)"/></g>
+  <g class="armA"><rect x="378" y="108" width="13" height="42" rx="6" fill="#ffd9b3" transform="rotate(-18 384 112)"/></g>
+  <!-- 头 -->
+  <circle cx="360" cy="72" r="34" fill="#ffe0bd"/>
+  <path d="M326 72 C324 38 344 30 360 30 C384 30 396 46 394 76 C386 56 374 50 360 50 C344 50 332 58 326 72 Z" fill="url(#hair)"/>
+  <!-- 马耳 -->
+  <path d="M336 42 L330 10 L352 30 Z" fill="url(#hair)"/><path d="M338 36 L335 20 L346 30 Z" fill="#f9a8d4"/>
+  <path d="M380 40 L392 10 L398 40 Z" fill="url(#hair)"/><path d="M384 34 L391 20 L393 36 Z" fill="#f9a8d4"/>
+  <!-- 白挑染 -->
+  <path d="M356 32 C362 44 362 54 358 64 C352 52 352 42 356 32 Z" fill="#fff7ed"/>
+  <!-- 脸 -->
+  <circle cx="348" cy="74" r="4" fill="#1f2937"/><circle cx="374" cy="74" r="4" fill="#1f2937"/>
+  <circle cx="349.5" cy="72.5" r="1.4" fill="#fff"/><circle cx="375.5" cy="72.5" r="1.4" fill="#fff"/>
+  <path d="M354 88 Q361 94 368 88" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="338" cy="84" r="5" fill="#fda4af" opacity=".7"/><circle cx="384" cy="84" r="5" fill="#fda4af" opacity=".7"/>
+</g>
+<!-- 赛道 -->
+<rect x="0" y="202" width="720" height="18" fill="#14532d"/>
+<g class="dash" stroke="#fff" stroke-width="4" stroke-linecap="round">
+  <line x1="20" y1="211" x2="80" y2="211"/><line x1="140" y1="211" x2="200" y2="211"/><line x1="260" y1="211" x2="320" y2="211"/><line x1="380" y1="211" x2="440" y2="211"/><line x1="500" y1="211" x2="560" y2="211"/><line x1="620" y1="211" x2="680" y2="211"/><line x1="740" y1="211" x2="800" y2="211"/>
+</g>
+<text x="36" y="52" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff">xf8410</text>
+<text x="36" y="82" font-family="sans-serif" font-size="16" fill="#bfdbfe">赛道仿真 · 技能有效性 · 育成决策</text>
+<text x="520" y="52" font-family="sans-serif" font-size="16" fill="#e9d5ff">能发动 ≠ 有效</text>
+</svg>
