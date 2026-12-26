@@ -1,19 +1,19 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>赛马娘生放送 | xf8410</title><meta name="description" content="赛马娘ぱかライブTV生放送逐期中文整理，每期单独一页，索引搜索归档。">
+<title>赛马娘生放送 | xf8410</title><meta name="description" content="赛马娘帕卡直播电视生放送逐期中文整理，每期单独一页，索引搜索归档。">
 <style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:860px;margin:0 auto;padding:20px 16px;color:#1f2328;background:#fff}a{color:#0969da;text-decoration:none}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:24px}input{width:100%;padding:10px;font-size:16px;border:1px solid #d0d7de;border-radius:8px}.card{border:1px solid #d0d7de;border-radius:12px;padding:16px;margin:14px 0}.meta{color:#656d76;font-size:14px}.tag{background:#ddf4ff;border-radius:999px;padding:2px 10px;font-size:13px;margin-right:6px}button{padding:6px 14px;margin:4px}</style></head>
 <body><nav><a href="../">主页</a><a href="../race/">赛道模拟器</a><a href="../track3d/">赛道3D</a><b>生放送</b></nav>
-<h1>赛马娘生放送</h1><p>ぱかライブTV 逐期中文整理。每期单独一页，索引只放标题摘要，不堆全文；从 2026-12-26 这期开始，不搬历史。</p>
+<h1>赛马娘生放送</h1><p>帕卡直播电视 逐期中文整理。每期单独一页，索引只放标题摘要，不堆全文；从 2026-12-26 这期开始，不搬历史。</p>
 <input id="q" type="search" placeholder="搜索期数、活动、马娘、技能…">
 <div id="list"></div><div id="pager"></div>
 <script>
 const EPISODES=[
-{date:"2026-12-26",no:"#10",title:"新活动「レースクロニクル」发表：荣进闪耀与同期们的故事全语音描绘，最大100连免费等最新情报公开",url:"2026-12-26-10/",tags:["レースクロニクル","荣进闪耀","100连免费","冠军赛","英雄联赛"],summary:"新比赛活动2027年3月上旬、冠军赛与英雄联赛新日程、育成新功能、年末年初活动、7th EVENT与联动情报。"}
+{date:"2026-12-26",no:"#10",title:"新活动「比赛编年史」发表：荣进闪耀与同期们的故事全语音描绘，最大100连免费等最新情报公开",url:"2026-12-26-10/",tags:["比赛编年史","荣进闪耀","100连免费","冠军赛","英雄联赛"],summary:"新比赛活动2027年3月上旬、冠军赛与英雄联赛新日程、育成新功能、年末年初活动、7th EVENT与联动情报。"}
 ];
 let page=1;const PER=10;
 function render(){const q=document.getElementById('q').value.trim().toLowerCase();
 const f=EPISODES.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
 const pages=Math.max(1,Math.ceil(f.length/PER));if(page>pages)page=pages;
-document.getElementById('list').innerHTML=f.slice((page-1)*PER,page*PER).map(e=>`<article class="card"><div class="meta">${e.date} · ぱかライブTV ${e.no}</div><h2><a href="${e.url}">${e.title}</a></h2><p>${e.summary}</p><p>${e.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</p></article>`).join('')||'<p>没有匹配的期数。</p>';
+document.getElementById('list').innerHTML=f.slice((page-1)*PER,page*PER).map(e=>`<article class="card"><div class="meta">${e.date} · 帕卡直播电视 ${e.no}</div><h2><a href="${e.url}">${e.title}</a></h2><p>${e.summary}</p><p>${e.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</p></article>`).join('')||'<p>没有匹配的期数。</p>';
 document.getElementById('pager').innerHTML=Array.from({length:pages},(_,i)=>`<button onclick="page=${i+1};render()" ${i+1===page?'disabled':''}>${i+1}</button>`).join('');}
 document.getElementById('q').addEventListener('input',()=>{page=1;render()});render();
 </script></body></html>
