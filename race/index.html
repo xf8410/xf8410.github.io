@@ -18,7 +18,7 @@ tr.me{background:#dafbe1;font-weight:700}canvas{width:100%;height:230px}.note{co
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin-top:6px}.ok{background:#dafbe1}.warn{background:#fff8c5}.bad{background:#ffebe9}
 h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#dafbe1}.tag.cand{background:#fff8c5}.tag.unknown{background:#ffebe9}.scroll{overflow-x:auto}.calc-out{background:#f6f8fa;border-radius:10px;padding:14px;line-height:1.8;margin-top:12px}details{margin-top:10px}summary{cursor:pointer;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat{background:#f6f8fa;border-radius:10px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}
 </style><link rel="stylesheet" href="../assets/theme.css"><script src="../assets/theme.js"></script></head><body>
-<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="#intro">项目介绍</a><a href="#calibration">1000场校准</a><a href="#lane-move">变道候选</a><a href="#visual">视觉赛道</a><a href="#pm-block">封堵/位置保持</a><a href="#skills-evidence">技能实测</a><a href="#data">数据与解码</a><a href="#patch">补丁分段</a><a href="#gaps">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="#intro">项目介绍</a><a href="#calibration">1000场校准</a><a href="#lane-move">变道候选</a><a href="#visual">视觉赛道</a><a href="../track3d/">赛道3D</a><a href="#pm-block">封堵/位置保持</a><a href="#skills-evidence">技能实测</a><a href="#data">数据与解码</a><a href="#patch">补丁分段</a><a href="#gaps">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
 <main>
 <h1>赛道模拟器 · 完整版</h1>
 <p class="sub">2026-12-27更新：项目介绍已同步新版核心（见下方“项目介绍”板块，与旧仓xf8410/uma-race-lens的README同文）；已接入赛道模型核心（基准速度、阶段目标速度、体力、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁），15 tick/秒逐帧多马；属性超过1200部分折半。本次更新到最新口径：日服1000场校准四组（积蓄脚力与耐力胜负同开，完赛平均绝对误差1.806秒、冠军命中38.8%）、变道候选默认关、长距离偏慢约每1000米慢0.9秒、722视觉赛道18条白天主体全部导出（东京10006、德尔马10203与本轮其余16条），17条已做中心线贴合验收（隆尚10201主赛程通过、超程高程异常最大2.64米单列；11008无中心线未验收、名称未知）。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不得作构筑结论。校准数字来自实验分支自由预测，不是本页网页版的胜率；结果是模型内相对量，不是游戏真实胜率。页面默认浅色，右下角可自定义颜色。</p>
@@ -30,7 +30,7 @@ h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px
 <p class="note" style="margin-top:10px"><b>构筑优化用蒙特卡洛批量模拟比分布</b>：同一构筑批量跑多场，比较名次与用时的分布，不以单场胜负下结论（本页“跑100场看分布”即此口径的网页版演示）；模型内分布是相对量，不是游戏真实胜率。<b>马娘生成与技能穷举受场地（草地/泥地）、距离（短距离/英里/中距离/长距离）、跑法（逃/先/差/追，及大逃）三重适性约束</b>，约束之外的组合为非法组合，不得用作构筑结论。</p>
 <p class="note" style="margin-top:10px"><b>属性超过1200折半已证实</b>：原始属性超过1200的部分折半，五维全折半，绿技能在折半后加入、不折半；该规则已由日服客户端实物与真实回放对账证实，不是社区猜测。</p>
 <p class="note" style="margin-top:10px"><b>校准与证据分档</b>：引擎用<b>日服1000局真实回放做四组消融校准</b>（积蓄脚力、耐力胜负两个机制开关的组合对照，数字与口径见下方“1000场校准四组”板块）。全部机制分<span class="tag ok">已证实</span> <span class="tag cand">候选</span> <span class="tag unknown">未知</span>三档登记；<b>候选机制带开关、只作实验口径，不升定版</b>——积蓄脚力与耐力胜负保留候选，变道候选默认关，启用前须先修纵向间距与位置保持。</p>
-<p class="note" style="margin-top:10px"><b>赛道几何与视觉赛道</b>：逻辑赛道几何用<b>中心线样条与弧长参数化</b>刻画，即以赛道中心线的样条曲线表示形状、以沿中心线的弧长定位每匹马的沿程位置。<b>超程轨迹以fmod循环采样（距离对曲线长取余、绕圈采样）与终点后直线外推延拓，此为候选、未定版，不得写成官方定版</b>：已证实的只是中心线曲线本身带超程段且逐点贴合路面，曲线自带超程段与取余绕圈采样是两回事，不能互相证明（核对表见下方视觉赛道板块）。<b>视觉赛道由官方资源依赖闭包拼合</b>（按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出），导出后以<b>逻辑中心线贴合路面</b>逐点验收；视觉层只作展示与几何对账，不进引擎判定，引擎仍是一维距离加归一化车道。视觉碎片与查看器拼全之前不上本页。</p>
+<p class="note" style="margin-top:10px"><b>赛道几何与视觉赛道</b>：逻辑赛道几何用<b>中心线样条与弧长参数化</b>刻画，即以赛道中心线的样条曲线表示形状、以沿中心线的弧长定位每匹马的沿程位置。<b>超程轨迹以fmod循环采样（距离对曲线长取余、绕圈采样）与终点后直线外推延拓，此为候选、未定版，不得写成官方定版</b>：已证实的只是中心线曲线本身带超程段且逐点贴合路面，曲线自带超程段与取余绕圈采样是两回事，不能互相证明（核对表见下方视觉赛道板块）。<b>视觉赛道由官方资源依赖闭包拼合</b>（按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出），导出后以<b>逻辑中心线贴合路面</b>逐点验收；视觉层只作展示与几何对账，不进引擎判定，引擎仍是一维距离加归一化车道。视觉碎片已拼全（18条，观众层未拼），查看器已上站：本页下方可直接预览，也可打开<a href="../track3d/">赛道3D单页</a>看全部18条。</p>
 </div>
 
 <div class="card"><h2>比赛与马娘</h2><div class="grid">
@@ -138,6 +138,23 @@ h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px
 
 <div class="card" id="visual"><h2>722视觉赛道：官方网格与逻辑中心线贴合</h2>
 <p class="note">视觉赛道是展示与几何对账层，不进引擎判定：引擎仍是一维距离加归一化车道。拼合方式是官方资源依赖闭包：按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出，再以逻辑中心线贴合路面验收；逻辑几何以中心线样条与弧长参数化刻画。超程轨迹的fmod循环采样与终点后直线外推为候选、未定版，不得写成官方定版（见下方核对表）。东京10006白天主体已从官方资源导出为GLB：59个Mesh、219,220个顶点、178,164个三角面、文件16,329,756字节。材质是glTF近似，不是官方Shader等价，这一点不冒充。</p>
+<h3>18条拼全3D预览（东京为材质修复版）</h3>
+<p class="note">18条赛道已拼全上站：主体+Fur+终点门+花坛+树+天空+旗+起跑门，<b>观众层未拼</b>。东京10006为材质修复版（夏季贴图+顶点色修复+光照烘焙）；其余17条主体贴图仍为春季版、远景有灰面，已标注待推广修复。下方点开即在本页加载东京（下载约14.3MB，手机流量注意）；全部18条下拉切换在<a href="../track3d/"><b>赛道3D单页</b></a>，其余赛道每条下载约4MB。</p>
+<div id="track3dEmbed" style="margin-top:12px;border:1px solid #d0d7de;border-radius:12px;overflow:hidden;background:#cfe4f2">
+<button type="button" id="track3dLoad" style="margin:0;border-radius:0;padding:28px 16px">▶ 在本页加载东京赛道3D预览（约14.3MB）</button>
+</div>
+<p class="note" style="margin-top:8px"><a href="../track3d/"><b>打开赛道3D单页（18条全）→</b></a></p>
+<script>
+document.getElementById('track3dLoad').onclick=function(){
+ var box=document.getElementById('track3dEmbed');
+ var f=document.createElement('iframe');
+ f.src='../track3d/?embed=1&track=10006';
+ f.title='东京赛道3D预览';
+ f.style.cssText='width:100%;height:520px;border:0;display:block';
+ f.setAttribute('allowfullscreen','');
+ box.innerHTML='';box.appendChild(f);
+};
+</script>
 <div class="stats" style="margin-top:14px">
 <div class="stat"><b>59 / 219,220</b>东京Mesh数 / 顶点数</div>
 <div class="stat"><b>178,164</b>东京三角面数</div>

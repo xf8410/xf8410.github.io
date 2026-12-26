@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛道 3D 查看器 · 18 条拼全 · xf8410</title>
+<meta name="description" content="赛马娘日服 722 官方资源拼合的 18 条赛道 3D 查看器：主体、Fur、终点门、花坛、树、天空、旗、起跑门拼全，观众层未拼；东京为材质修复版，其余 17 条春季贴图与远景灰面已标注待推广修复。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#1c2733}
+header{padding:10px 14px;background:#fff;border-bottom:1px solid #dde3e8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:17px;margin:0 8px 0 0}select,button,label.file{font-size:14px;padding:7px 12px;border:1px solid #c4ced6;border-radius:8px;background:#fff;cursor:pointer;color:#1c2733}
+button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+header a{font-size:14px;color:#2563eb;text-decoration:none}
+#wrap{position:relative;height:calc(100vh - 150px);min-height:340px}canvas{display:block}
+body.embed #wrap{height:calc(100vh - 54px);min-height:0}
+body.embed #note{display:none}
+#status{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:8px;font-size:13px;max-width:90%}
+#note{padding:8px 14px;font-size:13px;color:#5a6a76;background:#fff;border-top:1px solid #dde3e8;line-height:1.7}
+input[type=file]{display:none}
+</style><link rel="stylesheet" href="../assets/theme.css"><script src="../assets/theme.js"></script></head><body>
+<header><h1>赛道 3D 查看器</h1>
+<select id="track"></select>
+<button data-view="top" class="on">俯瞰</button><button data-view="ground">地面</button><button data-view="follow">跟随巡游</button>
+<label class="file">打开本地 GLB<input type="file" id="file" accept=".glb"></label>
+<a href="../race/#visual">← 赛道模拟器</a><a href="../">主页</a>
+</header>
+<div id="wrap"><div id="status">加载中…</div></div>
+<div id="note">18 条均为日服 Android 722 / 2.34.0 官方资源依赖闭包拼全版（主体+Fur+终点门+花坛+树+天空+旗+起跑门，车/结果板按赛道有无；<b>观众层按要求未拼</b>）。坐标已做 X 反射烘焙与逻辑中心线统一。模型文件为 gzip 压缩 GLB，托管在公开仓 <a href="https://github.com/xf8410/uma-race-lens/tree/main/track_model/visual/assembled18">uma-race-lens</a>，浏览器端解压加载，下拉里标注的是下载大小。<b>东京 10006 为材质修复版</b>（夏季贴图注入+顶点色修复+光照贴图烘焙）；<b>其余 17 条主体贴图仍为春季版、远景有灰面</b>（顶点色导出问题与光照贴图未复刻），已标注、待推广修复，不冒充官方效果。11008 先天残缺：只有 8 层，无起跑门/泥花坛，终点门与草花坛为变体回退，名称未知。材质为 glTF 近似，非官方 Shader 等价；视觉层只作展示与几何对账，不进引擎判定。</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const BASE='https://raw.githubusercontent.com/xf8410/uma-race-lens/main/track_model/visual/assembled18/';
+const TRACKS=[["札幌",10001,"4.6MB"],["函馆",10002,"4.0MB"],["新潟",10003,"4.6MB"],["福岛",10004,"4.0MB"],["中山",10005,"4.8MB"],["东京",10006,"14.3MB·材质修复版"],["中京",10007,"4.4MB"],["京都",10008,"4.5MB"],["阪神",10009,"4.6MB"],["小仓",10010,"4.1MB"],["大井",10101,"3.9MB"],["川崎",10103,"3.6MB"],["船桥",10104,"3.9MB"],["盛冈",10105,"12.4MB"],["隆尚",10201,"4.6MB"],["圣安妮塔",10202,"12.1MB"],["德尔马",10203,"3.9MB"],["未知11008",11008,"4.3MB·残缺8层"]];
+const q=new URLSearchParams(location.search);
+if(q.get('embed'))document.body.classList.add('embed');
+const sel=document.getElementById('track'),status=document.getElementById('status');
+TRACKS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0]+' '+t[1]+'（下载'+t[2]+'）';sel.appendChild(o)});
+let startIdx=TRACKS.findIndex(t=>String(t[1])===q.get('track'));
+if(startIdx<0)startIdx=5;
+sel.value=startIdx;
+const wrap=document.getElementById('wrap');
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe4f2);
+const camera=new THREE.PerspectiveCamera(55,1,0.5,20000);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a7a,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(600,900,300);scene.add(sun);
+let model=null,box=null,view='top',t0=performance.now(),loadSeq=0;
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+ if(!box)return;const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),r=Math.max(s.x,s.z);
+ if(v==='top'){camera.position.set(c.x,box.max.y+r*1.05,c.z+0.01);controls.target.copy(c)}
+ if(v==='ground'){camera.position.set(box.min.x+s.x*0.08,box.min.y+3,c.z);controls.target.set(c.x,box.min.y+2,c.z)}
+ controls.enabled=v!=='follow';}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+const loader=new GLTFLoader();
+function show(gltf,name){if(model)scene.remove(model);model=gltf.scene;scene.add(model);
+ box=new THREE.Box3().setFromObject(model);setView(view);
+ const s=box.getSize(new THREE.Vector3());
+ status.textContent=name+' 已加载，尺寸约 '+s.x.toFixed(0)+'×'+s.z.toFixed(0)+'m，高 '+s.y.toFixed(0)+'m。拖动旋转，滚轮/双指缩放。';}
+async function loadTrack(t){
+ const seq=++loadSeq,name=t[0]+' '+t[1];
+ status.textContent='下载 '+name+'（'+t[2]+'）…';
+ try{
+  const res=await fetch(BASE+'race'+t[1]+'-assembled-daytime.glb.gz');
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const total=+res.headers.get('content-length')||0;
+  let loaded=0;const chunks=[];
+  const reader=res.body.getReader();
+  for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.length;
+   if(seq!==loadSeq)return;
+   status.textContent='下载 '+name+' '+(total?Math.round(loaded/total*100)+'%':'（'+(loaded/1048576).toFixed(1)+'MB）');}
+  if(seq!==loadSeq)return;
+  status.textContent='解压并解析 '+name+' …';
+  const gz=new Blob(chunks);
+  const buf=await new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  loader.parse(buf,'',g=>{if(seq===loadSeq)show(g,name)},
+   ()=>{if(seq===loadSeq)status.textContent=name+' 解析失败。'});
+ }catch(e){if(seq===loadSeq)status.textContent=name+' 加载失败：'+e.message+'。检查网络后重新选择赛道。';}}
+sel.onchange=()=>loadTrack(TRACKS[sel.value]);
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;++loadSeq;
+ status.textContent='加载本地 '+f.name+' …';
+ loader.load(URL.createObjectURL(f),g=>show(g,f.name),undefined,
+  ()=>status.textContent=f.name+' 加载失败。');};
+loadTrack(TRACKS[startIdx]);
+renderer.setAnimationLoop(()=>{const t=(performance.now()-t0)/1000;
+ if(view==='follow'&&box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+  const a=t*0.05,r=Math.max(s.x,s.z)*0.62;
+  camera.position.set(c.x+Math.cos(a)*r,box.max.y+60,c.z+Math.sin(a)*r);camera.lookAt(c.x,box.min.y,c.z);}
+ else controls.update();
+ renderer.render(scene,camera);});
+</script></body></html>
