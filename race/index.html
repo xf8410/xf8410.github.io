@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>赛道模拟器完整版 · xf8410</title>
-<meta name="description" content="赛马娘日服赛道模拟器完整版：逐帧多马、技能三层判定、日服1000场校准四组（积蓄脚力与耐力胜负）、变道候选默认关、长距离偏慢、722视觉赛道与中心线贴合、封堵与位置保持、v2/v5解码与官方补丁分段。">
+<meta name="description" content="赛马娘日服赛道模拟器完整版：以日服客户端代码、主数据与真实回放为证据的逐帧多马状态机引擎，技能三层有效性判定，构筑优化用蒙特卡洛批量模拟比分布，生成与穷举受场地、距离、跑法三重适性约束，属性超过1200折半已证实；日服1000局真实回放四组消融校准，机制分已证实、候选、未知，候选带开关实验不进定版；赛道几何用中心线样条与弧长参数化，超程fmod循环采样与终点直线外推为候选未定版；视觉赛道由官方资源依赖闭包拼合、中心线贴合验收。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fa;color:#1f2328}
 header{background:#0d1117;color:#fff;position:sticky;top:0;z-index:9}.nav{max-width:980px;margin:auto;padding:0 16px;display:flex;gap:22px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
@@ -18,10 +18,19 @@ tr.me{background:#dafbe1;font-weight:700}canvas{width:100%;height:230px}.note{co
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin-top:6px}.ok{background:#dafbe1}.warn{background:#fff8c5}.bad{background:#ffebe9}
 h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.tag.ok{background:#dafbe1}.tag.cand{background:#fff8c5}.tag.unknown{background:#ffebe9}.scroll{overflow-x:auto}.calc-out{background:#f6f8fa;border-radius:10px;padding:14px;line-height:1.8;margin-top:12px}details{margin-top:10px}summary{cursor:pointer;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat{background:#f6f8fa;border-radius:10px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}
 </style><link rel="stylesheet" href="../assets/theme.css"><script src="../assets/theme.js"></script></head><body>
-<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="#calibration">1000场校准</a><a href="#lane-move">变道候选</a><a href="#visual">视觉赛道</a><a href="#pm-block">封堵/位置保持</a><a href="#skills-evidence">技能实测</a><a href="#data">数据与解码</a><a href="#patch">补丁分段</a><a href="#gaps">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../">主页/博客</a><a class="active" href="./">赛道模拟器</a><a href="#intro">项目介绍</a><a href="#calibration">1000场校准</a><a href="#lane-move">变道候选</a><a href="#visual">视觉赛道</a><a href="#pm-block">封堵/位置保持</a><a href="#skills-evidence">技能实测</a><a href="#data">数据与解码</a><a href="#patch">补丁分段</a><a href="#gaps">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
 <main>
 <h1>赛道模拟器 · 完整版</h1>
-<p class="sub">2026-12-27更新：已接入赛道模型核心（基准速度、阶段目标速度、体力、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁），15 tick/秒逐帧多马；属性超过1200部分折半。本次更新到最新口径：日服1000场校准四组（积蓄脚力与耐力胜负同开，完赛平均绝对误差1.806秒、冠军命中38.8%）、变道候选默认关、长距离偏慢约每1000米慢0.9秒、722视觉赛道18条白天主体全部导出（东京10006、德尔马10203与本轮其余16条），17条已做中心线贴合验收（隆尚10201主赛程通过、超程高程异常最大2.64米单列；11008无中心线未验收、名称未知）。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不得作构筑结论。校准数字来自实验分支自由预测，不是本页网页版的胜率；结果是模型内相对量，不是游戏真实胜率。页面默认浅色，右下角可自定义颜色。</p>
+<p class="sub">2026-12-27更新：项目介绍已同步新版核心（见下方“项目介绍”板块，与旧仓xf8410/uma-race-lens的README同文）；已接入赛道模型核心（基准速度、阶段目标速度、体力、加减速、终盘冲刺规划、封堵上限、赛段随机、焦躁），15 tick/秒逐帧多马；属性超过1200部分折半。本次更新到最新口径：日服1000场校准四组（积蓄脚力与耐力胜负同开，完赛平均绝对误差1.806秒、冠军命中38.8%）、变道候选默认关、长距离偏慢约每1000米慢0.9秒、722视觉赛道18条白天主体全部导出（东京10006、德尔马10203与本轮其余16条），17条已做中心线贴合验收（隆尚10201主赛程通过、超程高程异常最大2.64米单列；11008无中心线未验收、名称未知）。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不得作构筑结论。校准数字来自实验分支自由预测，不是本页网页版的胜率；结果是模型内相对量，不是游戏真实胜率。页面默认浅色，右下角可自定义颜色。</p>
+
+<div class="card" id="intro"><h2>项目介绍（新版核心，2026-12-27与旧仓README同步）</h2>
+<p class="note">本项目以<b>日服客户端代码、主数据（master）与真实比赛回放</b>为证据，建立<b>逐帧多马状态机模拟引擎</b>：逐帧推进每匹马的<b>速度、体力、加减速、终盘冲刺、位置与车道关系</b>（封堵、位置保持、变道候选），而不是只算一个终点名次。社区理论与他站模拟器只作参考，不直接进入模型；每条机制结论都标明证据等级。</p>
+<p class="note" style="margin-top:10px"><b>技能三层有效性判定</b>：第一层<b>能发动</b>（场地、距离、跑法限制与触发条件满足、智力判定通过），第二层<b>效果生效</b>（发动后速度、加速度、回复等效果在当时赛段真的起作用），第三层<b>产生收益</b>（在真实比赛进程中换来位置、用时或体力收益）。能发动但效果不生效，即为无效技能；红技能（妨害类）按它对他马速度、位置与触发条件的影响判定收益，不只看持有者自己。</p>
+<p class="note" style="margin-top:10px"><b>构筑优化用蒙特卡洛批量模拟比分布</b>：同一构筑批量跑多场，比较名次与用时的分布，不以单场胜负下结论（本页“跑100场看分布”即此口径的网页版演示）；模型内分布是相对量，不是游戏真实胜率。<b>马娘生成与技能穷举受场地（草地/泥地）、距离（短距离/英里/中距离/长距离）、跑法（逃/先/差/追，及大逃）三重适性约束</b>，约束之外的组合为非法组合，不得用作构筑结论。</p>
+<p class="note" style="margin-top:10px"><b>属性超过1200折半已证实</b>：原始属性超过1200的部分折半，五维全折半，绿技能在折半后加入、不折半；该规则已由日服客户端实物与真实回放对账证实，不是社区猜测。</p>
+<p class="note" style="margin-top:10px"><b>校准与证据分档</b>：引擎用<b>日服1000局真实回放做四组消融校准</b>（积蓄脚力、耐力胜负两个机制开关的组合对照，数字与口径见下方“1000场校准四组”板块）。全部机制分<span class="tag ok">已证实</span> <span class="tag cand">候选</span> <span class="tag unknown">未知</span>三档登记；<b>候选机制带开关、只作实验口径，不升定版</b>——积蓄脚力与耐力胜负保留候选，变道候选默认关，启用前须先修纵向间距与位置保持。</p>
+<p class="note" style="margin-top:10px"><b>赛道几何与视觉赛道</b>：逻辑赛道几何用<b>中心线样条与弧长参数化</b>刻画，即以赛道中心线的样条曲线表示形状、以沿中心线的弧长定位每匹马的沿程位置。<b>超程轨迹以fmod循环采样（距离对曲线长取余、绕圈采样）与终点后直线外推延拓，此为候选、未定版，不得写成官方定版</b>：已证实的只是中心线曲线本身带超程段且逐点贴合路面，曲线自带超程段与取余绕圈采样是两回事，不能互相证明（核对表见下方视觉赛道板块）。<b>视觉赛道由官方资源依赖闭包拼合</b>（按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出），导出后以<b>逻辑中心线贴合路面</b>逐点验收；视觉层只作展示与几何对账，不进引擎判定，引擎仍是一维距离加归一化车道。视觉碎片与查看器拼全之前不上本页。</p>
+</div>
 
 <div class="card"><h2>比赛与马娘</h2><div class="grid">
 <label>大赛预设<select id="preset">
@@ -127,7 +136,7 @@ h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px
 </div>
 
 <div class="card" id="visual"><h2>722视觉赛道：官方网格与逻辑中心线贴合</h2>
-<p class="note">视觉赛道是展示与几何对账层，不进引擎判定：引擎仍是一维距离加归一化车道。东京10006白天主体已从官方资源导出为GLB：59个Mesh、219,220个顶点、178,164个三角面、文件16,329,756字节。材质是glTF近似，不是官方Shader等价，这一点不冒充。</p>
+<p class="note">视觉赛道是展示与几何对账层，不进引擎判定：引擎仍是一维距离加归一化车道。拼合方式是官方资源依赖闭包：按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出，再以逻辑中心线贴合路面验收；逻辑几何以中心线样条与弧长参数化刻画。超程轨迹的fmod循环采样与终点后直线外推为候选、未定版，不得写成官方定版（见下方核对表）。东京10006白天主体已从官方资源导出为GLB：59个Mesh、219,220个顶点、178,164个三角面、文件16,329,756字节。材质是glTF近似，不是官方Shader等价，这一点不冒充。</p>
 <div class="stats" style="margin-top:14px">
 <div class="stat"><b>59 / 219,220</b>东京Mesh数 / 顶点数</div>
 <div class="stat"><b>178,164</b>东京三角面数</div>
