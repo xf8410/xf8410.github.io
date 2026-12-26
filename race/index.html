@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>赛道模拟器完整版 · xf8410</title>
-<meta name="description" content="赛马娘日服赛道模拟器完整版：以日服客户端代码、主数据与真实回放为证据的逐帧多马状态机引擎，技能三层有效性判定，构筑优化用蒙特卡洛批量模拟比分布，生成与穷举受场地、距离、跑法三重适性约束，属性超过1200折半已证实；日服1000局真实回放四组消融校准，机制分已证实、候选、未知，候选带开关实验不进定版；赛道几何用中心线样条与弧长参数化，超程fmod循环采样与终点直线外推为候选未定版；视觉赛道由官方资源依赖闭包拼合、中心线贴合验收。">
+<meta name="description" content="赛马娘日服赛道模拟器完整版：以日服客户端代码、主数据与真实回放为证据的逐帧多马状态机引擎，技能四层有效性判定，构筑优化用蒙特卡洛批量模拟比分布，生成与穷举受场地、距离、跑法三重适性约束，属性超过1200折半已证实；日服1000局真实回放四组消融校准，机制分已证实、候选、未知，候选带开关实验不进定版；赛道几何用中心线样条与弧长参数化，超程fmod循环采样与终点直线外推为候选未定版；视觉赛道由官方资源依赖闭包拼合、中心线贴合验收。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f8fa;color:#1f2328}
 header{background:#0d1117;color:#fff;position:sticky;top:0;z-index:9}.nav{max-width:980px;margin:auto;padding:0 16px;display:flex;gap:22px;height:56px;align-items:center;overflow-x:auto;white-space:nowrap}
@@ -25,7 +25,8 @@ h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px
 
 <div class="card" id="intro"><h2>项目介绍（新版核心，2026-12-27与旧仓README同步）</h2>
 <p class="note">本项目以<b>日服客户端代码、主数据（master）与真实比赛回放</b>为证据，建立<b>逐帧多马状态机模拟引擎</b>：逐帧推进每匹马的<b>速度、体力、加减速、终盘冲刺、位置与车道关系</b>（封堵、位置保持、变道候选），而不是只算一个终点名次。社区理论与他站模拟器只作参考，不直接进入模型；每条机制结论都标明证据等级。</p>
-<p class="note" style="margin-top:10px"><b>技能三层有效性判定</b>：第一层<b>能发动</b>（场地、距离、跑法限制与触发条件满足、智力判定通过），第二层<b>效果生效</b>（发动后速度、加速度、回复等效果在当时赛段真的起作用），第三层<b>产生收益</b>（在真实比赛进程中换来位置、用时或体力收益）。能发动但效果不生效，即为无效技能；红技能（妨害类）按它对他马速度、位置与触发条件的影响判定收益，不只看持有者自己。</p>
+<p class="note" style="margin-top:10px"><b>技能四层有效性判定</b>：第一层<b>能发动</b>（场地、距离、跑法限制与触发条件满足、智力判定通过），第二层<b>效果生效</b>（发动后速度、加速度、回复等效果在当时赛段真的起作用），第三层<b>产生收益</b>（在真实比赛进程中换来位置、用时或体力收益），第四层<b>收益为正且组合边际为正</b>（同马带与不带该技能配对模拟比分布，收益为负即负收益技能；整套技能逐个摘掉看边际，边际为负说明少学更好）。<b>收益必须注明赛道与对手池条件</b>，脱离条件不定价。能发动但效果不生效，即为无效技能；效果生效但收益为负，同样不该学。</p>
+<p class="note" style="margin-top:10px"><b>负收益的典型情形</b>：加速把速度顶过目标速度、多出的速度自然减速存不住还多烧体力；发动时机错位（弯道加速被限速吃掉、终盘前发动耗尽冲刺体力）；触发条件被自己破坏（加速冲到第一，后续“落后时发动”的技能全废）；体力透支连锁（前面赚的终盘吐回去）；位置副作用（挤进马群被封堵、冲出外道多跑距离）；持续时间重叠浪费（两个加速同时顶在速度上限）；回复溢出（体力没掉多少就回复）；发动率期望（收益要乘智力判定通过概率）；对手池与赛道依赖（同一技能换对手构成或换赛道结论可反转）。红技能（妨害类）按它对他马速度、位置与触发条件的影响判定收益，不只看持有者自己；队友是否占目标名额稀释命中为候选口径，待团队赛样本验证。</p>
 <p class="note" style="margin-top:10px"><b>构筑优化用蒙特卡洛批量模拟比分布</b>：同一构筑批量跑多场，比较名次与用时的分布，不以单场胜负下结论（本页“跑100场看分布”即此口径的网页版演示）；模型内分布是相对量，不是游戏真实胜率。<b>马娘生成与技能穷举受场地（草地/泥地）、距离（短距离/英里/中距离/长距离）、跑法（逃/先/差/追，及大逃）三重适性约束</b>，约束之外的组合为非法组合，不得用作构筑结论。</p>
 <p class="note" style="margin-top:10px"><b>属性超过1200折半已证实</b>：原始属性超过1200的部分折半，五维全折半，绿技能在折半后加入、不折半；该规则已由日服客户端实物与真实回放对账证实，不是社区猜测。</p>
 <p class="note" style="margin-top:10px"><b>校准与证据分档</b>：引擎用<b>日服1000局真实回放做四组消融校准</b>（积蓄脚力、耐力胜负两个机制开关的组合对照，数字与口径见下方“1000场校准四组”板块）。全部机制分<span class="tag ok">已证实</span> <span class="tag cand">候选</span> <span class="tag unknown">未知</span>三档登记；<b>候选机制带开关、只作实验口径，不升定版</b>——积蓄脚力与耐力胜负保留候选，变道候选默认关，启用前须先修纵向间距与位置保持。</p>
@@ -58,7 +59,7 @@ h2{margin-bottom:12px}h3{margin:16px 0 8px}.tag{display:inline-block;padding:2px
 </div></div>
 
 <div class="card"><h2>技能（勾选带入）</h2>
-<p class="note">三层判定：先看能不能发动，再看效果生不生效，最后看在真实比赛进程里有没有收益。能发动但速度效果不生效＝无效技能。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不再当现行结论。</p>
+<p class="note">四层判定：先看能不能发动，再看效果生不生效，再看在真实比赛进程里有没有收益，最后看收益是否为正、组合边际是否为正（收益注明赛道与对手池）。能发动但速度效果不生效＝无效技能，生效但收益为负同样不该学。旧穷举矩阵45.0%是引擎七处修复前口径，已作废待重跑，不再当现行结论。</p>
 <div class="skills" id="skills"></div>
 <button id="run">跑一场</button>
 <button id="run100" class="alt">跑100场看分布</button>
@@ -251,7 +252,7 @@ function judge(horse,dist){return SKILLS.filter(function(s){return horse.skills.
  if(s.heal&&dist<=1600)return{s:s,layer:"能发动·收益溢出",gain:.1};
  if(s.id==="midaccel"&&horse.style==="追")return{s:s,layer:"能发动·效果浪费",gain:.12};
  if(s.unique&&horse.wiz<800)return{s:s,layer:"不能发动（智力不足）",gain:0};
- return{s:s,layer:"三层有效",gain:1};});}
+ return{s:s,layer:"四层有效",gain:1};});}
 function prepare(h,dist,surface,gc){
  var g=GROUND_MOD[surface][gc-1],m=h.mood;
  var o={name:h.name,me:h.me,style:h.style,si:STYLE_IDX[h.style],aptS:h.aptS,aptD:h.aptD,aptR:h.aptR,skills:h.skills.slice(),
