@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>赛道 3D 查看器 · 18 条拼全 · xf8410</title>
-<meta name="description" content="赛马娘日服 722 官方资源拼合的 18 条赛道 3D 查看器：主体、Fur、终点门、花坛、树、天空、旗、起跑门拼全，观众层未拼；东京为材质修复版，其余 17 条春季贴图与远景灰面已标注待推广修复。首屏骨架秒开，优化模型按需流式加载。">
+<meta name="description" content="赛马娘日服 722 官方资源拼合的 18 条赛道 3D 查看器：主体、Fur、终点门、花坛、树、天空、旗、起跑门拼全，观众层未拼；18 条均为材质修复版（夏季贴图注入+顶点色修复+光照贴图烘焙，11008 为秋季档）。首屏骨架秒开，优化模型按需流式加载。">
 <!-- 首屏只加载本页骨架（内联 CSS/JS，零外部请求）；Three.js 与 GLB 全部按需动态加载 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
@@ -50,11 +50,11 @@ input[type=file]{display:none}
  </div>
  <div id="status"></div>
 </div>
-<div id="note">18 条均为日服 Android 722 / 2.34.0 官方资源依赖闭包拼全版（主体+Fur+终点门+花坛+树+天空+旗+起跑门，车/结果板按赛道有无；<b>观众层按要求未拼</b>）。坐标已做 X 反射烘焙与逻辑中心线统一。本页模型为 meshopt 几何压缩 + WebP 纹理（≤1024）+ 网格合并的优化版（单条约 1.3–2.4MB，原版 12–26MB，几何不简化、绘制调用约 361→34），首屏不下载模型、点击后流式加载，看过的只缓存最近 3 条。原版 gzip 模型在公开仓 <a href="https://github.com/xf8410/uma-race-lens/tree/main/track_model/visual/assembled18">uma-race-lens</a>。<b>东京 10006 为材质修复版</b>（夏季贴图注入+顶点色修复+光照贴图烘焙）；<b>其余 17 条主体贴图仍为春季版、远景有灰面</b>（顶点色导出问题与光照贴图未复刻），已标注、待推广修复，不冒充官方效果。11008 先天残缺：只有 8 层，无起跑门/泥花坛，终点门与草花坛为变体回退，名称未知。材质为 glTF 近似，非官方 Shader 等价；视觉层只作展示与几何对账，不进引擎判定。本地预览需起 http 服务打开本页。</div>
+<div id="note">18 条均为日服 Android 722 / 2.34.0 官方资源依赖闭包拼全版（主体+Fur+终点门+花坛+树+天空+旗+起跑门，车/结果板按赛道有无；<b>观众层按要求未拼</b>）。坐标已做 X 反射烘焙与逻辑中心线统一。本页模型为 meshopt 几何压缩 + WebP 纹理（≤1024）+ 网格合并的优化版（单条约 1.8–2.4MB，原版 12–26MB，几何不简化、绘制调用约 361→34），首屏不下载模型、点击后流式加载，看过的只缓存最近 3 条。原版 gzip 模型在公开仓 <a href="https://github.com/xf8410/uma-race-lens/tree/main/track_model/visual/assembled18">uma-race-lens</a>。<b>18 条均为材质修复版</b>（2026-12-27 推广完成：按各赛道 EnvParam 注入主体贴图，夏白天 base 图集 212、草/泥面 112，11008 为秋季档 base 312；顶点色字节 bug 修复；光照贴图按 UV1 烘焙）。此前多数赛道主体无贴图、远景灰面，修复后主体贴图覆盖完整；光照烘焙公式为推断，未真机目视对账，不冒充官方效果。11008 先天残缺：只有 8 层，无起跑门/泥花坛，终点门与草花坛为变体回退，名称未知。材质为 glTF 近似，非官方 Shader 等价；视觉层只作展示与几何对账，不进引擎判定。本地预览需起 http 服务打开本页。</div>
 <script>
 "use strict";
 /* 赛道清单：名称, 模型路径, 优化版体积MB（构建时实测填入） */
-const TRACKS=[["札幌 10001", "models/race10001.glb", 1.6], ["函馆 10002", "models/race10002.glb", 1.4], ["新潟 10003", "models/race10003.glb", 1.5], ["福岛 10004", "models/race10004.glb", 1.3], ["中山 10005", "models/race10005.glb", 1.5], ["东京 10006·材质修复版", "models/race10006.glb", 2.4], ["中京 10007", "models/race10007.glb", 1.4], ["京都 10008", "models/race10008.glb", 1.5], ["阪神 10009", "models/race10009.glb", 1.5], ["小仓 10010", "models/race10010.glb", 1.5], ["大井 10101", "models/race10101.glb", 1.5], ["川崎 10103", "models/race10103.glb", 1.4], ["船桥 10104", "models/race10104.glb", 1.4], ["盛冈 10105", "models/race10105.glb", 2.4], ["隆尚 10201", "models/race10201.glb", 1.7], ["圣安妮塔 10202", "models/race10202.glb", 2.3], ["德尔马 10203", "models/race10203.glb", 1.5], ["未知11008 11008·残缺8层", "models/race11008.glb", 1.4]];
+const TRACKS=[["札幌 10001", "models/race10001.glb", 2.2], ["函馆 10002", "models/race10002.glb", 2.1], ["新潟 10003", "models/race10003.glb", 2.0], ["福岛 10004", "models/race10004.glb", 1.8], ["中山 10005", "models/race10005.glb", 2.4], ["东京 10006", "models/race10006.glb", 2.2], ["中京 10007", "models/race10007.glb", 2.0], ["京都 10008", "models/race10008.glb", 2.1], ["阪神 10009", "models/race10009.glb", 2.2], ["小仓 10010", "models/race10010.glb", 2.1], ["大井 10101", "models/race10101.glb", 1.9], ["川崎 10103", "models/race10103.glb", 1.9], ["船桥 10104", "models/race10104.glb", 2.0], ["盛冈 10105", "models/race10105.glb", 2.1], ["隆尚 10201", "models/race10201.glb", 2.1], ["圣安妮塔 10202", "models/race10202.glb", 2.2], ["德尔马 10203", "models/race10203.glb", 1.9], ["未知11008 11008·残缺8层", "models/race11008.glb", 2.0]];
 const $=id=>document.getElementById(id);
 const sel=$('track'),poster=$('poster'),loadBtn=$('loadBtn'),bar=$('bar'),barFill=bar.firstElementChild,status=$('status'),wrap=$('wrap');
 TRACKS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0]+'（'+t[2]+'MB）';sel.appendChild(o)});
