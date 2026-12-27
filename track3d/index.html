@@ -2,93 +2,192 @@
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>赛道 3D 查看器 · 18 条拼全 · xf8410</title>
-<meta name="description" content="赛马娘日服 722 官方资源拼合的 18 条赛道 3D 查看器：主体、Fur、终点门、花坛、树、天空、旗、起跑门拼全，观众层未拼；东京为材质修复版，其余 17 条春季贴图与远景灰面已标注待推广修复。">
+<meta name="description" content="赛马娘日服 722 官方资源拼合的 18 条赛道 3D 查看器：主体、Fur、终点门、花坛、树、天空、旗、起跑门拼全，观众层未拼；东京为材质修复版，其余 17 条春季贴图与远景灰面已标注待推广修复。首屏骨架秒开，优化模型按需流式加载。">
+<!-- 首屏只加载本页骨架（内联 CSS/JS，零外部请求）；Three.js 与 GLB 全部按需动态加载 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#1c2733}
 header{padding:10px 14px;background:#fff;border-bottom:1px solid #dde3e8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-h1{font-size:17px;margin:0 8px 0 0}select,button,label.file{font-size:14px;padding:7px 12px;border:1px solid #c4ced6;border-radius:8px;background:#fff;cursor:pointer;color:#1c2733}
+h1{font-size:17px;margin:0 8px 0 0}select,button,label.file{font-size:14px;padding:7px 12px;border:1px solid #c4ced6;border-radius:8px;background:#fff;cursor:pointer}
 button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 header a{font-size:14px;color:#2563eb;text-decoration:none}
-#wrap{position:relative;height:calc(100vh - 150px);min-height:340px}canvas{display:block}
+#wrap{position:relative;height:calc(100vh - 150px);min-height:340px;overflow:hidden;background:linear-gradient(#cfe4f2 55%,#b9d3a8)}
 body.embed #wrap{height:calc(100vh - 54px);min-height:0}
 body.embed #note{display:none}
-#status{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:8px;font-size:13px;max-width:90%}
+#poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#poster svg{width:min(640px,92vw);height:auto;filter:drop-shadow(0 6px 14px rgba(30,60,40,.25))}
+#loadBtn{font-size:16px;padding:12px 26px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}
+#loadBtn:disabled{background:#8fb0e8}
+#hint{font-size:13px;color:#41525f;max-width:560px;line-height:1.6}
+#bar{width:min(420px,86vw);height:8px;background:rgba(255,255,255,.75);border-radius:99px;overflow:hidden;display:none}
+#bar i{display:block;height:100%;width:0;background:#2563eb;transition:width .15s}
+canvas{display:block}
+#status{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:8px;font-size:13px;max-width:90%;display:none}
 #note{padding:8px 14px;font-size:13px;color:#5a6a76;background:#fff;border-top:1px solid #dde3e8;line-height:1.7}
 input[type=file]{display:none}
 </style><link rel="stylesheet" href="../assets/theme.css"><script src="../assets/theme.js"></script></head><body>
 <header><h1>赛道 3D 查看器</h1>
-<select id="track"></select>
+<select id="track" aria-label="选择赛道"></select>
 <button data-view="top" class="on">俯瞰</button><button data-view="ground">地面</button><button data-view="follow">跟随巡游</button>
 <label class="file">打开本地 GLB<input type="file" id="file" accept=".glb"></label>
 <a href="../race/#visual">← 赛道模拟器</a><a href="../">主页</a>
 </header>
-<div id="wrap"><div id="status">加载中…</div></div>
-<div id="note">18 条均为日服 Android 722 / 2.34.0 官方资源依赖闭包拼全版（主体+Fur+终点门+花坛+树+天空+旗+起跑门，车/结果板按赛道有无；<b>观众层按要求未拼</b>）。坐标已做 X 反射烘焙与逻辑中心线统一。模型文件为 gzip 压缩 GLB，托管在公开仓 <a href="https://github.com/xf8410/uma-race-lens/tree/main/track_model/visual/assembled18">uma-race-lens</a>，浏览器端解压加载，下拉里标注的是下载大小。<b>东京 10006 为材质修复版</b>（夏季贴图注入+顶点色修复+光照贴图烘焙）；<b>其余 17 条主体贴图仍为春季版、远景有灰面</b>（顶点色导出问题与光照贴图未复刻），已标注、待推广修复，不冒充官方效果。11008 先天残缺：只有 8 层，无起跑门/泥花坛，终点门与草花坛为变体回退，名称未知。材质为 glTF 近似，非官方 Shader 等价；视觉层只作展示与几何对账，不进引擎判定。</div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const BASE='https://raw.githubusercontent.com/xf8410/uma-race-lens/main/track_model/visual/assembled18/';
-const TRACKS=[["札幌",10001,"4.6MB"],["函馆",10002,"4.0MB"],["新潟",10003,"4.6MB"],["福岛",10004,"4.0MB"],["中山",10005,"4.8MB"],["东京",10006,"14.3MB·材质修复版"],["中京",10007,"4.4MB"],["京都",10008,"4.5MB"],["阪神",10009,"4.6MB"],["小仓",10010,"4.1MB"],["大井",10101,"3.9MB"],["川崎",10103,"3.6MB"],["船桥",10104,"3.9MB"],["盛冈",10105,"12.4MB"],["隆尚",10201,"4.6MB"],["圣安妮塔",10202,"12.1MB"],["德尔马",10203,"3.9MB"],["未知11008",11008,"4.3MB·残缺8层"]];
+<div id="wrap">
+ <div id="poster">
+  <!-- 低模预览：内联 SVG 赛道轮廓，零请求、首屏即见 -->
+  <svg viewBox="0 0 640 300" role="img" aria-label="赛道俯瞰示意">
+   <ellipse cx="320" cy="150" rx="300" ry="128" fill="#7fae5f"/>
+   <ellipse cx="320" cy="150" rx="300" ry="128" fill="none" stroke="#e8e2d2" stroke-width="34"/>
+   <ellipse cx="320" cy="150" rx="300" ry="128" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+   <ellipse cx="320" cy="150" rx="238" ry="84" fill="#8fbc6d"/>
+   <rect x="612" y="118" width="10" height="64" fill="#333"/>
+   <text x="320" y="146" text-anchor="middle" font-size="20" fill="#2c4630" id="posterName">东京 10006</text>
+   <text x="320" y="172" text-anchor="middle" font-size="13" fill="#46604a">18 条赛道拼全 · 主体/终点门/花坛/树/天空/旗/起跑门（观众层未拼）</text>
+  </svg>
+  <button id="loadBtn">加载 3D 赛道</button>
+  <div id="bar"><i></i></div>
+  <div id="hint">首屏不下载模型。点击后流式加载所选赛道（优化版约 1–3MB，原版 12–26MB），加载中可切换赛道自动取消上一条。看过的赛道只缓存最近 3 条，不占满浏览器。</div>
+ </div>
+ <div id="status"></div>
+</div>
+<div id="note">18 条均为日服 Android 722 / 2.34.0 官方资源依赖闭包拼全版（主体+Fur+终点门+花坛+树+天空+旗+起跑门，车/结果板按赛道有无；<b>观众层按要求未拼</b>）。坐标已做 X 反射烘焙与逻辑中心线统一。本页模型为 meshopt 几何压缩 + WebP 纹理（≤1024）+ 网格合并的优化版（单条约 1.3–2.4MB，原版 12–26MB，几何不简化、绘制调用约 361→34），首屏不下载模型、点击后流式加载，看过的只缓存最近 3 条。原版 gzip 模型在公开仓 <a href="https://github.com/xf8410/uma-race-lens/tree/main/track_model/visual/assembled18">uma-race-lens</a>。<b>东京 10006 为材质修复版</b>（夏季贴图注入+顶点色修复+光照贴图烘焙）；<b>其余 17 条主体贴图仍为春季版、远景有灰面</b>（顶点色导出问题与光照贴图未复刻），已标注、待推广修复，不冒充官方效果。11008 先天残缺：只有 8 层，无起跑门/泥花坛，终点门与草花坛为变体回退，名称未知。材质为 glTF 近似，非官方 Shader 等价；视觉层只作展示与几何对账，不进引擎判定。本地预览需起 http 服务打开本页。</div>
+<script>
+"use strict";
+/* 赛道清单：名称, 模型路径, 优化版体积MB（构建时实测填入） */
+const TRACKS=[["札幌 10001", "models/race10001.glb", 1.6], ["函馆 10002", "models/race10002.glb", 1.4], ["新潟 10003", "models/race10003.glb", 1.5], ["福岛 10004", "models/race10004.glb", 1.3], ["中山 10005", "models/race10005.glb", 1.5], ["东京 10006·材质修复版", "models/race10006.glb", 2.4], ["中京 10007", "models/race10007.glb", 1.4], ["京都 10008", "models/race10008.glb", 1.5], ["阪神 10009", "models/race10009.glb", 1.5], ["小仓 10010", "models/race10010.glb", 1.5], ["大井 10101", "models/race10101.glb", 1.5], ["川崎 10103", "models/race10103.glb", 1.4], ["船桥 10104", "models/race10104.glb", 1.4], ["盛冈 10105", "models/race10105.glb", 2.4], ["隆尚 10201", "models/race10201.glb", 1.7], ["圣安妮塔 10202", "models/race10202.glb", 2.3], ["德尔马 10203", "models/race10203.glb", 1.5], ["未知11008 11008·残缺8层", "models/race11008.glb", 1.4]];
+const $=id=>document.getElementById(id);
+const sel=$('track'),poster=$('poster'),loadBtn=$('loadBtn'),bar=$('bar'),barFill=bar.firstElementChild,status=$('status'),wrap=$('wrap');
+TRACKS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0]+'（'+t[2]+'MB）';sel.appendChild(o)});
 const q=new URLSearchParams(location.search);
 if(q.get('embed'))document.body.classList.add('embed');
-const sel=document.getElementById('track'),status=document.getElementById('status');
-TRACKS.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0]+' '+t[1]+'（下载'+t[2]+'）';sel.appendChild(o)});
-let startIdx=TRACKS.findIndex(t=>String(t[1])===q.get('track'));
-if(startIdx<0)startIdx=5;
-sel.value=startIdx;
-const wrap=document.getElementById('wrap');
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-wrap.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe4f2);
-const camera=new THREE.PerspectiveCamera(55,1,0.5,20000);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a7a,1.15));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(600,900,300);scene.add(sun);
-let model=null,box=null,view='top',t0=performance.now(),loadSeq=0;
-function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
-function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
- if(!box)return;const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),r=Math.max(s.x,s.z);
- if(v==='top'){camera.position.set(c.x,box.max.y+r*1.05,c.z+0.01);controls.target.copy(c)}
- if(v==='ground'){camera.position.set(box.min.x+s.x*0.08,box.min.y+3,c.z);controls.target.set(c.x,box.min.y+2,c.z)}
- controls.enabled=v!=='follow';}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-const loader=new GLTFLoader();
-function show(gltf,name){if(model)scene.remove(model);model=gltf.scene;scene.add(model);
- box=new THREE.Box3().setFromObject(model);setView(view);
- const s=box.getSize(new THREE.Vector3());
- status.textContent=name+' 已加载，尺寸约 '+s.x.toFixed(0)+'×'+s.z.toFixed(0)+'m，高 '+s.y.toFixed(0)+'m。拖动旋转，滚轮/双指缩放。';}
-async function loadTrack(t){
- const seq=++loadSeq,name=t[0]+' '+t[1];
- status.textContent='下载 '+name+'（'+t[2]+'）…';
+let startIdx=TRACKS.findIndex(t=>t[1].includes('race'+q.get('track')+'.glb'));
+sel.value=startIdx>=0?startIdx:5; /* 默认东京，?track=10006 可指定 */
+const conn=navigator.connection||{};
+const saveData=!!conn.saveData, slowNet=/2g/.test(conn.effectiveType||'');
+function cur(){return TRACKS[sel.value]}
+function refreshPoster(){$('posterName').textContent=cur()[0];
+ loadBtn.textContent='加载 3D 赛道（'+cur()[0]+'，约 '+cur()[2]+'MB）';}
+sel.addEventListener('change',()=>{refreshPoster(); if(started) load(cur());});
+refreshPoster();
+
+/* 预加载策略：空闲时只预取 Three.js 引擎（约 600KB gzip 后更小），不预取 GLB；
+   省流量/2G 时什么都不预取。悬停/聚焦加载按钮视为意图，预取所选 GLB 到缓存。 */
+let enginePromise=null;
+function loadEngine(){
+ if(!enginePromise){
+  enginePromise=(async()=>{
+   const importMap=document.createElement('script');importMap.type='importmap';
+   importMap.textContent=JSON.stringify({imports:{three:'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','three/addons/':'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'}});
+   document.head.appendChild(importMap);
+   const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder}]=await Promise.all([
+    import('three'),import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/controls/OrbitControls.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+   await MeshoptDecoder.ready;
+   return {THREE,GLTFLoader,OrbitControls,MeshoptDecoder};
+  })();
+ }
+ return enginePromise;
+}
+if(!saveData&&!slowNet&&'requestIdleCallback' in window)
+ requestIdleCallback(()=>loadEngine().catch(()=>{}),{timeout:4000});
+let prefetched=new Set();
+function prefetchModel(t){
+ if(saveData||slowNet||prefetched.has(t[1]))return;prefetched.add(t[1]);
+ const l=document.createElement('link');l.rel='prefetch';l.as='fetch';l.href=t[1];document.head.appendChild(l);
+}
+loadBtn.addEventListener('pointerenter',()=>prefetchModel(cur()));
+loadBtn.addEventListener('focus',()=>prefetchModel(cur()));
+
+/* Service Worker：只缓存页面骨架+引擎+最近3条模型（见 sw.js），防缓存爆炸 */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+ addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),1500));
+
+let started=false,aborter=null,ctx=null,view='top';
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+ view=b.dataset.view;
+ document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
+ if(ctx)ctx.setView(view);
+});
+loadBtn.onclick=()=>{started=true;load(cur())};
+$('file').onchange=e=>{const f=e.target.files[0];if(f){started=true;load([f.name,URL.createObjectURL(f),'本地'])}};
+/* 嵌入赛道页 ?embed=1：用户已在赛道页点过加载按钮，直接加载所选赛道；
+   ?auto=1：进入视口才加载，不拖首屏 */
+if(q.get('embed')){started=true;load(cur());}
+else if(q.has('auto')&&'IntersectionObserver' in window){
+ new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();started=true;load(cur())}}).observe(wrap);
+}
+
+async function fetchStream(url,signal,onProgress){
+ const res=await fetch(url,{signal});
+ if(!res.ok)throw new Error('HTTP '+res.status);
+ const total=+res.headers.get('content-length')||0;
+ if(!res.body||!res.body.getReader)return res.arrayBuffer();
+ const reader=res.body.getReader(),chunks=[];let got=0;
+ for(;;){const{done,value}=await reader.read();if(done)break;
+  chunks.push(value);got+=value.length;onProgress(got,total);}
+ const buf=new Uint8Array(got);let off=0;
+ for(const c of chunks){buf.set(c,off);off+=c.length}
+ return buf.buffer;
+}
+
+async function load(t){
+ if(aborter)aborter.abort();
+ aborter=new AbortController();const signal=aborter.signal;
+ loadBtn.disabled=true;bar.style.display='block';barFill.style.width='2%';
+ status.style.display='block';status.textContent='加载引擎与 '+t[0]+' …';
  try{
-  const res=await fetch(BASE+'race'+t[1]+'-assembled-daytime.glb.gz');
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  const total=+res.headers.get('content-length')||0;
-  let loaded=0;const chunks=[];
-  const reader=res.body.getReader();
-  for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.length;
-   if(seq!==loadSeq)return;
-   status.textContent='下载 '+name+' '+(total?Math.round(loaded/total*100)+'%':'（'+(loaded/1048576).toFixed(1)+'MB）');}
-  if(seq!==loadSeq)return;
-  status.textContent='解压并解析 '+name+' …';
-  const gz=new Blob(chunks);
-  const buf=await new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  loader.parse(buf,'',g=>{if(seq===loadSeq)show(g,name)},
-   ()=>{if(seq===loadSeq)status.textContent=name+' 解析失败。'});
- }catch(e){if(seq===loadSeq)status.textContent=name+' 加载失败：'+e.message+'。检查网络后重新选择赛道。';}}
-sel.onchange=()=>loadTrack(TRACKS[sel.value]);
-document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;++loadSeq;
- status.textContent='加载本地 '+f.name+' …';
- loader.load(URL.createObjectURL(f),g=>show(g,f.name),undefined,
-  ()=>status.textContent=f.name+' 加载失败。');};
-loadTrack(TRACKS[startIdx]);
-renderer.setAnimationLoop(()=>{const t=(performance.now()-t0)/1000;
- if(view==='follow'&&box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
-  const a=t*0.05,r=Math.max(s.x,s.z)*0.62;
-  camera.position.set(c.x+Math.cos(a)*r,box.max.y+60,c.z+Math.sin(a)*r);camera.lookAt(c.x,box.min.y,c.z);}
- else controls.update();
- renderer.render(scene,camera);});
+  const eng=await loadEngine();
+  if(!ctx)ctx=initScene(eng);
+  const t0=performance.now();
+  const buf=await fetchStream(t[1],signal,(got,total)=>{
+   const pct=total?Math.round(got/total*100):0;
+   barFill.style.width=Math.max(2,pct)+'%';
+   status.textContent='流式加载 '+t[0]+' '+(got/1048576).toFixed(1)+(total?' / '+(total/1048576).toFixed(1)+'MB（'+pct+'%）':'MB');
+  });
+  if(signal.aborted)return;
+  status.textContent='解码 '+t[0]+' …';barFill.style.width='100%';
+  const gltf=await ctx.loader.parseAsync(buf,'');
+  if(signal.aborted)return;
+  ctx.setModel(gltf.scene);ctx.setView(view);
+  poster.style.display='none';
+  const s=ctx.size();
+  status.textContent=t[0]+' 已加载（'+((performance.now()-t0)/1000).toFixed(1)+'s），尺寸约 '+s.x.toFixed(0)+'×'+s.z.toFixed(0)+'m，高 '+s.y.toFixed(0)+'m。拖动旋转，滚轮/双指缩放。';
+ }catch(e){
+  if(e.name!=='AbortError')status.textContent=t[0]+' 加载失败：'+e.message+'。检查网络后重试，或用「打开本地 GLB」。';
+ }finally{loadBtn.disabled=false;setTimeout(()=>bar.style.display='none',600)}
+}
+
+function initScene({THREE,GLTFLoader,OrbitControls,MeshoptDecoder}){
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); /* 手机防发热/掉帧 */
+ wrap.appendChild(renderer.domElement);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe4f2);
+ const camera=new THREE.PerspectiveCamera(55,1,0.5,20000);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a7a,1.15));
+ const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(600,900,300);scene.add(sun);
+ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+ let model=null,box=null;const t0=performance.now();
+ function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;
+  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ addEventListener('resize',resize);resize();
+ function disposeModel(){if(!model)return;scene.remove(model);
+  model.traverse(o=>{if(o.geometry)o.geometry.dispose();
+   const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];
+   ms.forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose()})});
+  model=null;box=null;}
+ renderer.setAnimationLoop(()=>{
+  if(view==='follow'&&box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+   const a=(performance.now()-t0)/1000*0.05,r=Math.max(s.x,s.z)*0.62;
+   camera.position.set(c.x+Math.cos(a)*r,box.max.y+60,c.z+Math.sin(a)*r);camera.lookAt(c.x,box.min.y,c.z);}
+  else controls.update();
+  renderer.render(scene,camera);});
+ return {loader,
+  setModel(m){disposeModel();model=m;scene.add(model);box=new THREE.Box3().setFromObject(model)},
+  size(){return box.getSize(new THREE.Vector3())},
+  setView(v){if(!box)return;const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),r=Math.max(s.x,s.z);
+   if(v==='top'){camera.position.set(c.x,box.max.y+r*1.05,c.z+0.01);controls.target.copy(c)}
+   if(v==='ground'){camera.position.set(box.min.x+s.x*0.08,box.min.y+3,c.z);controls.target.set(c.x,box.min.y+2,c.z)}
+   controls.enabled=v!=='follow';}};
+}
 </script></body></html>
