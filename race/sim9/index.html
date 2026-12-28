@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9马自定义实战模拟 · xf8410</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2fbf6;color:#17352a}
+header{background:#fff;border-bottom:2px solid #bfe8d2;position:sticky;top:0;z-index:9}.nav{max-width:1180px;margin:auto;padding:14px 16px;display:flex;gap:18px;overflow-x:auto;white-space:nowrap}.nav a{color:#0b6b4f;text-decoration:none;font-weight:600}.brand{font-weight:900;color:#17352a}
+main{max-width:1180px;margin:22px auto 50px;padding:0 14px}h1{margin:4px 0}.sub{color:#4c6a5e;line-height:1.8}
+.card{background:#fff;border:1px solid #cde9da;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 4px 18px rgba(20,100,70,.06)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}label{font-size:14px;color:#35594b}input,select{width:100%;margin-top:5px;padding:9px;border:1px solid #b9d8c8;border-radius:9px;font-size:16px;background:#fff;color:#17352a}
+button{background:#0da678;color:#fff;border:0;border-radius:11px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer}button.alt{background:#2f8fe8}button.ghost{background:#e8f6ef;color:#0b6b4f}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;min-width:1080px;width:100%}th,td{border-bottom:1px solid #e1f0e8;padding:7px 6px;text-align:left;font-size:14px}th{background:#eaf8f1}td input,td select{padding:7px;font-size:14px;min-width:64px}td input.name{min-width:110px}
+canvas{width:100%;height:360px;background:linear-gradient(#dff6ff,#eafff2);border-radius:12px;border:1px solid #cde9da}
+.bar{height:12px;background:#e5f3ec;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0da678,#57c7ff)}
+.note{color:#5b776c;font-size:13px;line-height:1.8}.result{min-width:760px}.rank{font-weight:900;color:#0b6b4f}
+</style></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="./">9马实战模拟</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a></nav></header>
+<main>
+<h1>9马自定义实战模拟</h1>
+<p class="sub">9匹全自定义：名字、跑法、五维、适性、干劲、速度技/加速技/回复技个数都能改。跑蒙特卡洛看胜率、进前三率、平均名次和平均完赛时间；也能播一场动画看位置变化。网页版是简化逐帧模型（15 tick/秒、1200以上折半、体力与终盘冲刺、智力随机、跑法位置），结果是模型内相对量，不是游戏真实胜率；完整机制与1000场校准见赛道模拟器页。</p>
+
+<div class="card"><h2>比赛设置</h2><div class="controls">
+<label>距离（米）<select id="dist"><option>1200</option><option>1400</option><option>1600</option><option>1800</option><option selected>2400</option><option>2500</option><option>3000</option><option>3200</option><option>3600</option></select></label>
+<label>场地<select id="surface"><option value="turf">草地</option><option value="dirt">泥地</option></select></label>
+<label>地面状况<select id="cond"><option value="0">良</option><option value="1">稍重</option><option value="2">重</option><option value="3">不良</option></select></label>
+<label>模拟场次<select id="runs"><option>100</option><option selected>500</option><option>1000</option><option>3000</option></select></label>
+<label>随机种子<input id="seed" type="number" value="20261228"></label>
+</div>
+<div class="btns"><button onclick="runMC()">跑蒙特卡洛</button><button class="alt" onclick="playOne()">播一场动画</button><button class="ghost" onclick="preset('balanced')">均衡预设</button><button class="ghost" onclick="preset('front')">逃先局预设</button><button class="ghost" onclick="preset('closer')">差追局预设</button></div>
+<p class="note" id="status">改完下面9匹，点“跑蒙特卡洛”。同种子同输入结果可复现。</p></div>
+
+<div class="card"><h2>9匹自定义</h2><div class="scroll"><table id="horses"><thead><tr>
+<th>#</th><th>名字</th><th>跑法</th><th>速度</th><th>耐力</th><th>力量</th><th>根性</th><th>智力</th><th>距离适性</th><th>场地适性</th><th>跑法适性</th><th>干劲</th><th>速度技</th><th>加速技</th><th>回复技</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note">技能个数按平均金技量级折算：速度技终盘前随机发动、加速技终盘发动、回复技中盘回体力；智力决定发动率。个别技能的触发位置和递减不在网页简化版里，定版判断用完整引擎消融。</p></div>
+
+<div class="card"><h2>单场动画</h2><canvas id="cv" width="1120" height="360"></canvas><p class="note" id="animInfo">点“播一场动画”后这里显示实时名次。</p></div>
+
+<div class="card"><h2>蒙特卡洛结果</h2><div class="scroll" id="out"><p class="note">还没跑。</p></div></div>
+</main>
+<script>
+const styles=['逃','先','差','追'], apt=['S','A','B','C','D'], mood=['绝好调','好调','普通','不调','绝不调'];
+const colors=['#e5484d','#2f8fe8','#0da678','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316','#64748b'];
+let defaults=[
+['1号·逃马','逃',1650,1100,1200,1000,1100],['2号·先行','先',1700,1150,1250,1050,1150],['3号·差马','差',1750,1200,1300,1100,1200],
+['4号·追马','追',1800,1250,1350,1150,1200],['5号·均衡','先',1680,1180,1220,1080,1180],['6号·差马B','差',1720,1220,1280,1120,1100],
+['7号·逃马B','逃',1600,1050,1150,950,1050],['8号·先行B','先',1660,1120,1200,1020,1120],['9号·追马B','追',1760,1180,1320,1180,1150]];
+function sel(opts,val){return '<select>'+opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')+'</select>'}
+function buildRows(data){document.querySelector('#horses tbody').innerHTML=data.map((h,i)=>`<tr>
+<td><b style="color:${colors[i]}">●</b> ${i+1}</td><td><input class="name" value="${h[0]}"></td><td>${sel(styles,h[1])}</td>
+${h.slice(2).map(v=>`<td><input type="number" value="${v}" min="1" max="3000"></td>`).join('')}
+<td>${sel(apt,'A')}</td><td>${sel(apt,'A')}</td><td>${sel(apt,'A')}</td><td>${sel(mood,'好调')}</td>
+<td><input type="number" value="3" min="0" max="15"></td><td><input type="number" value="2" min="0" max="15"></td><td><input type="number" value="1" min="0" max="10"></td></tr>`).join('')}
+buildRows(defaults);
+function preset(k){let d=JSON.parse(JSON.stringify(defaults));
+ if(k==='front'){d.forEach((h,i)=>h[1]=i<4?'逃':'先')} if(k==='closer'){d.forEach((h,i)=>h[1]=i<5?'差':'追')}
+ buildRows(d);document.getElementById('status').textContent='预设已载入，点跑蒙特卡洛。'}
+function readHorses(){return [...document.querySelectorAll('#horses tbody tr')].map((tr,i)=>{const inp=tr.querySelectorAll('input'),s=tr.querySelectorAll('select');
+ return {i,name:inp[0].value||((i+1)+'号'),style:s[0].value,spd:+inp[1].value,sta:+inp[2].value,pow:+inp[3].value,gut:+inp[4].value,wit:+inp[5].value,
+ dApt:s[1].value,sApt:s[2].value,rApt:s[3].value,mood:s[4].value,nSpd:+inp[6].value,nAcc:+inp[7].value,nRec:+inp[8].value}})}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const eff=v=>v>1200?1200+(v-1200)/2:v;
+const aptMul={S:1.05,A:1,B:.9,C:.8,D:.6}, moodMul={'绝好调':1.04,'好调':1.02,'普通':1,'不调':.98,'绝不调':.96};
+function simulate(horses,dist,surface,cond,rand,record){
+ const dt=1/15, v0=20-(dist-2000)/1000;
+ const styleCoef={'逃':[1.005,1.001,.992,.992],'先':[.992,.999,.998,.998],'差':[.98,.998,1.002,1.002],'追':[.97,.998,1.005,1.005]};
+ const styleHp={'逃':.95,'先':.89,'差':1,'追':.995};
+ let hs=horses.map(h=>{const m=moodMul[h.mood];
+  const spd=eff(h.spd*m),sta=eff(h.sta*m),pow=eff(h.pow*m),gut=eff(h.gut*m),wit=eff(h.wit*m);
+  const apt=aptMul[h.dApt]*aptMul[h.rApt]*(surface==='dirt'?aptMul[h.sApt]:1);
+  let hp=(dist+0.8*sta*styleHp[h.style])*(1+cond*0.02);
+  const fireP=Math.max(.2,1-90/Math.max(1,wit));
+  let skills=[];
+  for(let k=0;k<h.nSpd;k++) if(rand()<fireP) skills.push({at:dist*(.35+rand()*.45),dur:3+rand()*2,spd:.25,acc:0,rec:0});
+  for(let k=0;k<h.nAcc;k++) if(rand()<fireP) skills.push({at:dist*(.66+rand()*.18),dur:2.4+rand(),spd:.05,acc:.25,rec:0});
+  for(let k=0;k<h.nRec;k++) if(rand()<fireP) skills.push({at:dist*(.3+rand()*.4),dur:0,spd:0,acc:0,rec:hp*.055,done:false});
+  return {...h,spd,sta,pow,gut,wit,apt,hp,hp0:hp,pos:-rand()*0.4,vel:3,gate:rand()*0.1,finish:null,skills,
+   witRand:0.65+rand()*0.65,spurtStart:null,frames:[]}});
+ let t=0; const maxT=dist/8+120;
+ while(t<maxT && hs.some(h=>h.finish===null)){
+  t+=dt;
+  for(const h of hs){ if(h.finish!==null) continue;
+   if(t<h.gate){continue}
+   const phase=h.pos<dist/6?0:h.pos<dist*2/3?1:h.pos<dist*5/6?2:3;
+   let target=v0*styleCoef[h.style][phase]*h.apt;
+   if(phase===0) target*=0.85+0.15*Math.min(1,h.pos/(dist/6));
+   if(phase>=2){ // 终盘冲刺：速度属性与根性
+     target=v0*styleCoef[h.style][phase]*h.apt + Math.sqrt(Math.max(0,h.spd-1200))*0.012 + Math.sqrt(h.gut)*0.004;
+   }
+   target*=1+(h.witRand-0.975)*0.01*(phase===1?1:0.3);
+   let accBonus=0;
+   for(const s of h.skills){ if(s.rec&&!s.done&&h.pos>=s.at){h.hp+=s.rec;s.done=true}
+     if(!s.rec&&h.pos>=s.at&&h.pos<s.at+h.vel*s.dur){target+=s.spd;accBonus+=s.acc} }
+   if(h.hp<=0) target=Math.min(target,v0*0.85);
+   const accel=(0.0006*h.pow+accBonus)*(h.vel<target?1:2.2);
+   h.vel+=Math.max(-accel*dt,Math.min(accel*dt,target-h.vel));
+   h.pos+=h.vel*dt;
+   const drain=Math.pow(Math.max(0,h.vel-v0+12),2)/144*(phase>=2?1.6:1)*(1+cond*0.08);
+   h.hp-=drain*dt*8;
+   if(h.pos>=dist&&h.finish===null){h.finish=t-(h.pos-dist)/Math.max(1,h.vel);h.pos=dist}
+   if(record&&Math.round(t/dt)%3===0) h.frames.push([t,h.pos]);
+  }
+ }
+ hs.sort((a,b)=>(a.finish??999)-(b.finish??999));
+ return hs;
+}
+function fmtT(s){const m=Math.floor(s/60);return m+':'+(s-m*60).toFixed(1).padStart(4,'0')}
+function runMC(){
+ const horses=readHorses(),dist=+document.getElementById('dist').value,surface=document.getElementById('surface').value,
+ cond=+document.getElementById('cond').value,runs=+document.getElementById('runs').value,seed=+document.getElementById('seed').value;
+ const rand=rng(seed); let agg=horses.map(()=>({win:0,top3:0,rank:0,time:0}));
+ const t0=performance.now();
+ for(let r=0;r<runs;r++){const res=simulate(horses,dist,surface,cond,rand,false);
+  res.forEach((h,idx)=>{const a=agg[h.i];if(idx===0)a.win++;if(idx<3)a.top3++;a.rank+=idx+1;a.time+=h.finish||0})}
+ const rows=horses.map((h,i)=>({h,a:agg[i]})).sort((x,y)=>y.a.win-x.a.win);
+ document.getElementById('out').innerHTML=`<table class="result"><thead><tr><th>马</th><th>跑法</th><th>胜率</th><th></th><th>前三率</th><th>平均名次</th><th>平均完赛</th></tr></thead><tbody>`+
+ rows.map(({h,a})=>`<tr><td><b style="color:${colors[h.i]}">●</b> ${h.name}</td><td>${h.style}</td><td class="rank">${(a.win/runs*100).toFixed(1)}%</td><td><div class="bar"><i style="width:${a.win/runs*100}%"></i></div></td><td>${(a.top3/runs*100).toFixed(1)}%</td><td>${(a.rank/runs).toFixed(2)}</td><td>${fmtT(a.time/runs)}</td></tr>`).join('')+'</tbody></table>';
+ document.getElementById('status').textContent=`${dist}米 ${surface==='turf'?'草地':'泥地'}，跑了${runs}场，用时${((performance.now()-t0)/1000).toFixed(2)}秒，种子${seed}。`;
+}
+let animId=null;
+function playOne(){
+ const horses=readHorses(),dist=+document.getElementById('dist').value,surface=document.getElementById('surface').value,
+ cond=+document.getElementById('cond').value,seed=+document.getElementById('seed').value+Math.floor(Math.random()*9999);
+ const res=simulate(horses,dist,surface,cond,rng(seed),true);
+ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const maxT=Math.max(...res.map(h=>h.finish||0));
+ let start=performance.now(); cancelAnimationFrame(animId);
+ function frame(now){const t=(now-start)/1000*6; // 6倍速播放
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#8fd0a8';ctx.fillRect(0,300,cv.width,60);
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cv.width-70,20);ctx.lineTo(cv.width-70,320);ctx.stroke();
+  ctx.fillStyle='#17352a';ctx.font='bold 15px sans-serif';ctx.fillText('终点',cv.width-62,18);
+  let order=[];
+  res.forEach((h,idx)=>{let pos=dist;for(const f of h.frames){if(f[0]<=t)pos=f[1];else break}
+   const x=50+(cv.width-140)*Math.min(1,pos/dist),y=42+idx*31;
+   order.push([pos,h]);ctx.fillStyle=colors[h.i];ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(h.i+1,x,y+5);ctx.textAlign='left';
+   ctx.fillStyle='#17352a';ctx.font='13px sans-serif';ctx.fillText(h.name+' '+h.style,58,y-16);});
+  order.sort((a,b)=>b[0]-a[0]);
+  document.getElementById('animInfo').textContent=`${Math.min(t,maxT).toFixed(1)}秒 · 领先：`+order.slice(0,3).map(o=>o[1].name).join(' > ')+
+   (t>=maxT?' · 完赛顺序：'+res.map(h=>h.name).join(' > '):'');
+  if(t<maxT+1) animId=requestAnimationFrame(frame);}
+ animId=requestAnimationFrame(frame);
+}
+runMC();
+</script></body></html>
