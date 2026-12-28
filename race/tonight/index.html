@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚三件 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：蒸馏流水线、对手池、种马相性计算器。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a class="active" href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>今晚三件</h1>
+<p class="pagelead">蒸馏流水线、对手池、种马相性计算器。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="tonight"><h2>今晚三件（2026-12-28凌晨）：蒸馏流水线、对手池、种马相性计算器</h2>
+<h3>蒸馏流水线：跑局在本地，工作流只跑蒸馏后的数据</h3>
+<p class="note">口径一句话：<b>跑局不在工作流里，工作流只跑蒸馏后的数据</b>。比赛与消融都在本地跑，逐场明细与原始样本只留本地和私有数据仓、永不进公开仓；本地把聚合表蒸馏成只含聚合指标的文件（带机制版本、开关口径、样本口径与内容哈希，逐场字段一律剥离），同步到公开仓后，工作流只做校验、汇总与发布检查，不跑任何比赛。蒸馏器与校验器双重拒绝逐场/原始字段。首份蒸馏数据为条件键消融200场聚合（基准误差1.5184秒/命中90→默认口径1.4323秒/97→全开1.4131秒/101，候选未定版口径已标注），校验工作流已实跑成功。旧机制跑批数据蒸馏时标“作废对照”。</p>
+<h3>对手池生成器：新公开仓 <a href="https://github.com/xf8410/uma-opponent-pool">xf8410/uma-opponent-pool</a></h3>
+<p class="note">按真实大赛配队分布生成对手整队，给构筑模拟一个像样的对手环境。首版分布来自长距离大赛第17期（京都3000米草地）前300名配队、900匹的公开聚合，蒸馏为12组卡×跑法的面板分位（低/中/高）、技能携带率与28种配队组合权重；无玩家标识、无逐匹样本。两种生成方式：按真实配队权重抽整队，或按组出场数独立抽。冒烟验证：300队900匹跑法分布与技能数（平均79.2个/匹）、速度中位2221与真实聚合吻合。限制明示：只有一期长距离分布，五维与技能的相关性未建模，顶级构筑口径不外推普通育成/短距离/泥地；外部聚合只作环境分布，不作技能强度结论。21个缺样本技能在本期分布中未出现，生成时标未知、不猜效果。</p>
+<h3>种马相性计算器</h3>
+<p class="note">按定版15槽位结构算相性：老黄金（黄金旅程，必须父辈）红中距离★★★，父辈2匹红中距离★★★，祖辈4匹红英里★★★，曾祖辈8匹红泥地★★★，巅峰杯执行。相性分＝5组配对的共同关系组固定分（主数据实物：3505组、137角色）＋每组每场共同G1胜利+3；分档0–50△、51–150○、151+◎。现实共同G1对上的很少，按单圈上下规划、不按双圈验收。期望次数（锁红、结算适性到A、红★★★约10%假设）：15槽全自练只验红★★★约150次、加遗传因子必带任意星约255次；8匹泥地现成时约70/175次。必生成≠★★★≠必触发（星数1–3随机，触发基础率约1%/3%/5%）。工具含命令行版与手机单页版（离线可用），选子/双亲/4祖辈、填5组共同G1数即算；泥地8匹身份定了即可算每层固定分实数。</p>
+</div>
+<nav class="pager" aria-label="分页"><a href="../calibration/">← 上一页：1000场校准</a><a class="next" href="../lane-move/">下一页：变道候选 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
