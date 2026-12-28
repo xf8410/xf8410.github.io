@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>722视觉赛道 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：官方网格拼合、中心线贴合与3D预览。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a class="active" href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>722视觉赛道</h1>
+<p class="pagelead">官方网格拼合、中心线贴合与3D预览。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="visual"><h2>722视觉赛道：官方网格与逻辑中心线贴合</h2>
+<p class="note">视觉赛道是展示与几何对账层，不进引擎判定：引擎仍是一维距离加归一化车道。拼合方式是官方资源依赖闭包：按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出，再以逻辑中心线贴合路面验收；逻辑几何以中心线样条与弧长参数化刻画。超程轨迹的fmod循环采样与终点后直线外推为候选、未定版，不得写成官方定版（见下方核对表）。东京10006白天主体已从官方资源导出为GLB：59个Mesh、219,220个顶点、178,164个三角面、文件16,329,756字节。材质是glTF近似，不是官方Shader等价，这一点不冒充。</p>
+<h3>18条拼全3D预览（18条均为材质修复版）</h3>
+<p class="note">18条赛道已拼全上站：主体+Fur+终点门+花坛+树+天空+旗+起跑门，<b>观众层未拼</b>。18条均为材质修复版（2026-12-27推广完成：夏季贴图注入+顶点色修复+光照贴图烘焙，11008为秋季档；此前多数赛道主体无贴图、远景灰面）。下方点开即在本页加载东京（优化版下载约2.2MB）；全部18条下拉切换在<a href="../../track3d/"><b>赛道3D单页</b></a>，每条优化版约1.8–2.4MB、首屏不下载模型。</p>
+<div id="track3dEmbed" style="margin-top:12px;border:1px solid #d0d7de;border-radius:12px;overflow:hidden;background:#cfe4f2">
+<button type="button" id="track3dLoad" style="margin:0;border-radius:0;padding:28px 16px">▶ 在本页加载东京赛道3D预览（约2.2MB）</button>
+</div>
+<p class="note" style="margin-top:8px"><a href="../../track3d/"><b>打开赛道3D单页（18条全）→</b></a></p>
+<script>
+document.getElementById('track3dLoad').onclick=function(){
+ var box=document.getElementById('track3dEmbed');
+ var f=document.createElement('iframe');
+ f.src='../../track3d/?embed=1&track=10006';
+ f.title='东京赛道3D预览';
+ f.style.cssText='width:100%;height:520px;border:0;display:block';
+ f.setAttribute('allowfullscreen','');
+ box.innerHTML='';box.appendChild(f);
+};
+</script>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><b>59 / 219,220</b>东京Mesh数 / 顶点数</div>
+<div class="stat"><b>178,164</b>东京三角面数</div>
+<div class="stat"><b>约2厘米</b>中心线高出路面中位差</div>
+<div class="stat"><b>2311/2311</b>中心线采样点全部落在道路面内</div>
+</div>
+<h3>中心线贴合验收 <span class="tag ok">通过</span></h3>
+<p class="note">方法：解析GLB节点世界变换，取道路面网格，用竖直射线逐点量逻辑中心线与路面的高度差。东京主赛程0–1600米1001点、超程至3695米1310点，全部命中道路面、无道路外点；高度差中位约+0.02米（中心线系统性高约2厘米，属中心线定义高度差，不是导出错误），最大悬空0.249米在超程约2974米处，无穿入超过0.07米。坐标系未翻转、变换无错位。坡度一致性由高度差全程有界间接成立，未做逐段坡度角差分，不夸大。</p>
+<h3>资源路径公式四位参数 <span class="tag ok">已定版（交叉证据）</span></h3>
+<p class="note">722反编译实物读出的格式串为 <code>3d/Env/Race/race{0:00000}/race{0:00000}_{1:0}000/pfb_env_race{0:00000}_{1}{2:000}_{3:000}</code>。四位语义：{0}赛场编号、{1}资源类别（赛道主体为0，闸门1、树木6、观众7、天空9、车辆10等同族常量逐一对上）、{2}部件编号（主体为000）、{3}环境编号＝季节×100＋子天气×10＋时段（白天为2，所以白天主体后缀_002）。参数位由签名、调用链、同族常量、资源名四路互证定版；未做ARM64逐指令反汇编，列为可选加强。推论“任意赛道白天主体＝pfb_env_race{赛场}_0000_002、季节天气时段只改{3}”为<span class="tag cand">强候选</span>，待资源名聚类继续验证。</p>
+<h3>第二赛道德尔马10203：已导出，贴合通过</h3>
+<p class="note">分卷索引盘点：75份卷索引里赛道环境资源共1093项、19个赛场，白天主体18条全部在23号卷。第二赛道选依赖最小的10203：4个资源包闭包，导出GLB 7,766,464字节、44个Mesh、156,282个顶点、131,180个三角面（另有1个空Mesh引用已跳过并记录）。中心线1901点（主赛程1600米＋超程至3040米）全部命中路面，高度差在亚毫米级（主赛程中位−0.00005米），10203是平坦赛道。管线可扩展性在第二条赛道上再次成立。</p>
+<p class="note"><b>批量导出其余16条白天主体：已完成。</b>连同先前的东京10006与德尔马10203，18条白天主体全部导出。17条已做中心线贴合验收；其中隆尚10201主赛程通过，超程段高程异常最大2.64米，单列不冒充全程无异常。11008无中心线，未验收，名称未知。本轮16条GLB合计172,840,236字节，不入仓；报告已推uma-race-lens实验分支（提交76a196e）。季节/天气/时段变体改环境编号即可，渲染预览（俯视/弯道截图）仍未做。</p>
+<h3>另一AI截图的超程公式与缺失资源：核对结果</h3>
+<div class="scroll"><table><thead><tr><th>截图说法</th><th>与本地报告/实物核对</th><th>证据等级</th></tr></thead><tbody>
+<tr><td>11201、11202资源缺失</td><td>一致，且已证实。11201、11202是隆尚1000米、1400米的course_id，缺an_pos中心线；三处互证，当前快照内缺失已证实。处理口径不变：未知不画错图，等新资源或逐帧数据</td><td><span class="tag ok">快照内缺失已证实</span></td></tr>
+<tr><td>超程用fmod循环采样（距离对曲线长取余、绕圈采样）</td><td>本地报告与722反编译赛道相关文件里未找到这条公式的实物依据。已证实的只有：中心线曲线本身带超程段（东京1600超程至3695米、10203超程至3040米）且逐点贴合路面。曲线自带超程段与“取余绕圈采样”是两回事，不能互相证明</td><td><span class="tag cand">候选，未定版</span></td></tr>
+<tr><td>终点（goal）之后直线外推</td><td>本地报告与实物里同样未找到依据；超程段贴合验收量的是曲线点与路面高度差，不证明终点后位置按直线外推生成。需逐帧回放数据或客户端采样代码实读才能定版</td><td><span class="tag cand">候选，未定版</span></td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">722反编译实体仓：<a href="https://github.com/xf8410/uma-722-decompile">xf8410/uma-722-decompile</a>（私有仓，未授权账号打开会看不到，属正常）。比赛判定核心不在客户端、客户端是回放空壳，数值在参数表、算法在服务端，这条口径不变。</p>
+</div>
+<nav class="pager" aria-label="分页"><a href="../lane-move/">← 上一页：变道候选</a><a class="next" href="../pm-block/">下一页：封堵/位置保持 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
