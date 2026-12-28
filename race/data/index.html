@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据与解码 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：v2和v5回放格式不能混读。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a class="active" href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>数据与解码</h1>
+<p class="pagelead">v2和v5回放格式不能混读。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="data"><h2>数据与解码：v2和v5不能混读</h2>
+<div class="scroll"><table><thead><tr><th>项</th><th>v2（剧情预置／国服抽查）</th><th>v5（日服真实比赛／1000局）</th></tr></thead><tbody>
+<tr><td>帧区起点</td><td>36字节，首马距离在40</td><td>32字节，首马距离在36</td></tr>
+<tr><td>每马帧记录</td><td colspan="2">相同：距离、车道、速度、体力、焦躁、封堵马；变的只是偏移</td></tr>
+<tr><td>结果区</td><td>定长每马31字节</td><td>变长：块大小表＋31字节基础＋助跑时间＋未发动技能表（含原因字节，枚举语义未解）</td></tr>
+<tr><td>技能事件</td><td>5个参数</td><td>9个参数，另有发动次数、起止距离；多出的4个参数语义未解</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">用v2读法读v5会整体错位4字节——旧解码器位置串位的根源。v5独有的未发动技能表，让“技能为什么没发动”多一层证据；v2数据补不出来。国际服客户端本体未实读，“国际服发v2”仍标候选。1000局原始包只存私有仓，本页只放聚合结论。</p>
+</div>
+<nav class="pager" aria-label="分页"><a href="../skills-evidence/">← 上一页：技能实测</a><a class="next" href="../patch/">下一页：补丁分段 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
