@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目介绍 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：四层技能判定、证据分档与模型定位。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a class="active" href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>项目介绍</h1>
+<p class="pagelead">四层技能判定、证据分档与模型定位。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="intro"><h2>项目介绍（新版核心，2026-12-27与旧仓README同步）</h2>
+<p class="note">本项目以<b>日服客户端代码、主数据（master）与真实比赛回放</b>为证据，建立<b>逐帧多马状态机模拟引擎</b>：逐帧推进每匹马的<b>速度、体力、加减速、终盘冲刺、位置与车道关系</b>（封堵、位置保持、变道候选），而不是只算一个终点名次。社区理论与他站模拟器只作参考，不直接进入模型；每条机制结论都标明证据等级。</p>
+<p class="note" style="margin-top:10px"><b>技能四层有效性判定</b>：第一层<b>能发动</b>（场地、距离、跑法限制与触发条件满足、智力判定通过），第二层<b>效果生效</b>（发动后速度、加速度、回复等效果在当时赛段真的起作用），第三层<b>产生收益</b>（在真实比赛进程中换来位置、用时或体力收益），第四层<b>收益为正且组合边际为正</b>（同马带与不带该技能配对模拟比分布，收益为负即负收益技能；整套技能逐个摘掉看边际，边际为负说明少学更好）。<b>收益必须注明赛道与对手池条件</b>，脱离条件不定价。能发动但效果不生效，即为无效技能；效果生效但收益为负，同样不该学。</p>
+<p class="note" style="margin-top:10px"><b>负收益的典型情形</b>：加速把速度顶过目标速度、多出的速度自然减速存不住还多烧体力；发动时机错位（弯道加速被限速吃掉、终盘前发动耗尽冲刺体力）；触发条件被自己破坏（加速冲到第一，后续“落后时发动”的技能全废）；体力透支连锁（前面赚的终盘吐回去）；位置副作用（挤进马群被封堵、冲出外道多跑距离）；持续时间重叠浪费（两个加速同时顶在速度上限）；回复溢出（体力没掉多少就回复）；发动率期望（收益要乘智力判定通过概率）；对手池与赛道依赖（同一技能换对手构成或换赛道结论可反转）。红技能（妨害类）按它对他马速度、位置与触发条件的影响判定收益，不只看持有者自己；队友不受红技能效果、但占目标名额稀释命中，已于2026-12-28凌晨用组队样本实证并接入（见“1000场校准”页），不再是候选口径。</p>
+<p class="note" style="margin-top:10px"><b>构筑优化用蒙特卡洛批量模拟比分布</b>：同一构筑批量跑多场，比较名次与用时的分布，不以单场胜负下结论（本页“跑100场看分布”即此口径的网页版演示）；模型内分布是相对量，不是游戏真实胜率。<b>马娘生成与技能穷举受场地（草地/泥地）、距离（短距离/英里/中距离/长距离）、跑法（逃/先/差/追，及大逃）三重适性约束</b>，约束之外的组合为非法组合，不得用作构筑结论。</p>
+<p class="note" style="margin-top:10px"><b>属性超过1200折半已证实</b>：原始属性超过1200的部分折半，五维全折半，绿技能在折半后加入、不折半；该规则已由日服客户端实物与真实回放对账证实，不是社区猜测。</p>
+<p class="note" style="margin-top:10px"><b>校准与证据分档</b>：引擎用<b>日服1000局真实回放做四组消融校准</b>（积蓄脚力、耐力胜负两个机制开关的组合对照，数字与口径见“1000场校准”页）。全部机制分<span class="tag ok">已证实</span> <span class="tag cand">候选</span> <span class="tag unknown">未知</span>三档登记；<b>候选机制带开关、只作实验口径，不升定版</b>——积蓄脚力与耐力胜负保留候选，坡度候选在旧仓同步版默认开、仍未定版，变道候选默认关，启用前须先修纵向间距与位置保持；取位调整与领先确保的旧候选公式已被1000场证伪、开关默认关（见缺口板块）。</p>
+<p class="note" style="margin-top:10px"><b>赛道几何与视觉赛道</b>：逻辑赛道几何用<b>中心线样条与弧长参数化</b>刻画，即以赛道中心线的样条曲线表示形状、以沿中心线的弧长定位每匹马的沿程位置。<b>超程轨迹以fmod循环采样（距离对曲线长取余、绕圈采样）与终点后直线外推延拓，此为候选、未定版，不得写成官方定版</b>：已证实的只是中心线曲线本身带超程段且逐点贴合路面，曲线自带超程段与取余绕圈采样是两回事，不能互相证明（核对表见“视觉赛道”页）。<b>视觉赛道由官方资源依赖闭包拼合</b>（按资源路径公式取赛道主体及其依赖的资源包，逐包拼合导出），导出后以<b>逻辑中心线贴合路面</b>逐点验收；视觉层只作展示与几何对账，不进引擎判定，引擎仍是一维距离加归一化车道。视觉碎片已拼全（18条，观众层未拼），查看器已上站：“视觉赛道”页可直接预览，也可打开<a href="../../track3d/">赛道3D单页</a>看全部18条。</p>
+</div>
+<nav class="pager" aria-label="分页"><a href="../">← 上一页：赛道模拟器</a><a class="next" href="../calibration/">下一页：1000场校准 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
