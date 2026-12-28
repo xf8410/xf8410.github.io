@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>变道候选 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：方向对但默认关，净退化原因。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a class="active" href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>变道候选</h1>
+<p class="pagelead">方向对但默认关，净退化原因。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="lane-move"><h2>变道候选：方向对，但默认关</h2>
+<p class="note">先说根因：旧引擎车道是静态闸位，闸位间距1/18≈0.0556比封堵包络上限0.0417还宽，所以用静态车道套封堵判定，封堵永远不触发（真实轨迹下封堵精确率81.8%、召回82.4%、封堵马身份一致13657/13658）。变道候选按722实读的速度公式结构、参数表数值注入，目标车道按1000场真实轨迹中位拟合，被封堵时向外避让。</p>
+<div class="scroll"><table><thead><tr><th>版本</th><th>完赛平均绝对误差</th><th>车道轨迹误差</th><th>封堵量（次/场）</th><th>名次相关</th><th>冠军命中</th></tr></thead><tbody>
+<tr><td>不变道（参照，两者同开）</td><td>1.806秒</td><td>0.1586</td><td>0</td><td>0.6000</td><td>38.8%</td></tr>
+<tr><td>变道v2（个体微偏移0.01）</td><td>2.294秒</td><td>0.0946</td><td>约1984</td><td>0.4167</td><td>32.8%</td></tr>
+<tr><td>变道v3（槽位步长0.03）</td><td>2.083秒</td><td>0.1353</td><td>约858</td><td>0.4833</td><td>36.4%</td></tr>
+<tr><td>变道v4（槽位步长1/18）</td><td>1.892秒</td><td>0.2038</td><td>约191</td><td>0.5667</td><td>39.1%</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">上表为坡度接入前、冷却修复前旧口径（已作废，保留对照）。2026-12-27新口径同组对照：不变道＋坡度完赛误差1.581秒、命中407/1000；开变道（坡关）1.784秒、404/1000；变道＋坡度1.658秒、412/1000——开变道完赛误差仍全面差于不变道，结论不变。</p>
+<p class="note" style="margin-top:12px">真实封堵量估算约162次/场。结论分两层：<b>方向对</b>——v2横向轨迹明显更真实（车道误差0.1586→0.0946），追比召回也升；<b>但净退化</b>——模拟里纵向马群比真实密得多（真实相邻间距中位3.59米），目标车道个体散布不足时封堵限速连成车队反馈，封堵过触发，完赛误差和排序全面变差。槽位步长扫描也证明两者不可兼得：槽位越大封堵量越真实、横向轨迹越不真实，缺的不是槽位参数，而是纵向间距/位置保持与目标车道判定本体（判定本体在服务端，客户端是空壳）。</p>
+<p class="note"><b>决定：变道候选保留、默认关</b><span class="tag cand">候选</span>，不进主线、不升定版。启用前必须先修纵向间距/位置保持，再重新消融；在此之前打开变道只会让结果更差，本页网页版也不启用它。</p>
+</div>
+<nav class="pager" aria-label="分页"><a href="../tonight/">← 上一页：今晚三件</a><a class="next" href="../visual/">下一页：视觉赛道 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
