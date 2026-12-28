@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>官方补丁分段 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：跨段样本不能混比的分段点。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a class="active" href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>官方补丁分段</h1>
+<p class="pagelead">跨段样本不能混比的分段点。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="patch"><h2>官方补丁分段：跨段样本不能混比</h2>
+<p class="note">已全核官网历史补丁与技能更新公告。位置机制、焦躁、封堵的完整公式官方从没公布；下面只列官方真正动过的节点，校准至少按这些日期分段。</p>
+<div class="scroll"><table><thead><tr><th>日期</th><th>官方改动</th><th>对模型的影响</th></tr></thead><tbody>
+<tr><td>2022-02-24</td><td>位置争夺、追赶比拼、大逃；根性影响末段；终盘回复后按剩余耐力冲刺</td><td>此前后位置分布不可混比</td></tr>
+<tr><td>2022-08-19</td><td>调整位置机制与位置更新频率；焦躁红技能条件</td><td>PM样本分段点</td></tr>
+<tr><td>2022-09-02</td><td>属性超1200改为折半（现行）</td><td>旧1/8口径作废</td></tr>
+<tr><td>2023-02-24</td><td>力量超1200蓄脚；赛道按真实赛场几何</td><td>终盘与赛道几何分段</td></tr>
+<tr><td>2023-08-24</td><td>耐力胜负、位置调整、领先确保、持久力温存</td><td>终盘机制分段</td></tr>
+<tr><td>2024-10-29</td><td>长距离耐力胜负强化；降速技能不再影响其发动</td><td>红技能收益分段</td></tr>
+<tr><td>2025-11-10</td><td>多段技能按效果事件计数</td><td>技能计数口径分段</td></tr>
+<tr><td>2026-02-24</td><td>上限2500、全开冲刺、智力超1200技能缩放、助跑距离、赛道几何调整</td><td>日服与国际服进度拉开，不能抄国际服数值</td></tr>
+<tr><td>2026-08-24</td><td>40+技能名次条件放宽</td><td>不能靠旧技能文本推阈值，技能表须带生效日期</td></tr>
+</tbody></table></div>
+</div>
+<nav class="pager" aria-label="分页"><a href="../data/">← 上一页：数据与解码</a><a class="next" href="../model/">下一页：赛道模型 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
