@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛道模型（已接入） · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：已接入公式与口径。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a class="active" href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>赛道模型（已接入）</h1>
+<p class="pagelead">已接入公式与口径。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card"><h2>赛道模型（已接入）</h2><p class="note">
+基准速度＝20－(距离－2000)/1000。阶段划分：序盘0–1/6、中盘1/6–2/3、终盘2/3–5/6、最后5/6–1，目标速度按跑法阶段系数表（参数表实物）。
+体力上限＝0.8×耐力×跑法系数＋距离；体力消耗＝20×(速度－基准速度＋12)²/144，终盘再乘根性修正，焦躁时乘1.6。
+加速度＝0.0006×√(500×力量)×阶段系数×适性；终盘基础目标＝基准×系数＋√(500×速度)×距离适性×0.002，冲刺按“终点前60米耗尽”规划候选速度，规划不带入下坡/焦躁等临时状态。
+出闸为连续延迟、并列不按名单顺序、焦躁定时判定、多段技能保留全部分支、冲线按时刻排名（朋友审查七处修复口径）。
+新日服模拟器按国际服GlobalSim架构重搭、数值全换日服实物且无魔法数字（参数注入、常数具名标注来源）；本页仍是同口径网页版：积蓄脚力、耐力胜负、坡度与变道候选在实验分支校准，尚未并入本页引擎，本页不冒充新引擎胜率；1000场校准数字见“1000场校准”页。
+</p><div class="stats" id="modelStats"></div></div>
+<nav class="pager" aria-label="分页"><a href="../patch/">← 上一页：补丁分段</a><a class="next" href="../gaps/">下一页：缺口 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
