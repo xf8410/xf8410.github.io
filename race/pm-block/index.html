@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>封堵与位置保持（PM） · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：封堵包络判定器与位置保持区间。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a class="active" href="../pm-block/">封堵/位置保持</a><a href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>封堵与位置保持（PM）</h1>
+<p class="pagelead">封堵包络判定器与位置保持区间。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="pm-block"><h2>封堵与位置保持（PM）：日服1000局验证</h2>
+<p class="note">官方从未公布完整公式。以下分清：<span class="tag ok">实测支持</span> <span class="tag cand">候选</span> <span class="tag unknown">未验证</span>，社区/GlobalSim结构只作对照，数值用日服1000局逐帧核对后才进模型。</p>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><b>1000局</b>日服练习赛全解码</div>
+<div class="stat"><b>973/1000</b>出现封堵的场次</div>
+<div class="stat"><b>81.8% / 82.4%</b>封堵包络精确率 / 召回</div>
+<div class="stat"><b>99.99%</b>封堵马身份一致</div>
+</div>
+<h3>封堵判定器 <span class="tag ok">实测支持</span></h3>
+<p class="note">前方纵向间距在0–2米内，且横向车道差不超过梯形包络 (1−0.6×间距/2)×0.0416667（归一化道宽），取包络内最近的前马为封堵马；被堵速度上限＝前马速度×(0.988+0.012×间距/2)。错例多在2米边界，是快照与判定差约一帧，不是包络形状错。侧面封堵锁变道尚未验证。注意：静态闸位车道套这个包络封堵永远不触发，变道候选为何仍默认关，见“变道候选”页。</p>
+<div class="grid">
+<label>与前马纵向间距（米）<input id="blkGap" type="number" step="0.1" value="1.5"></label>
+<label>横向车道差（归一化道宽）<input id="blkLane" type="number" step="0.005" value="0.01"></label>
+<label>前马速度（米/秒）<input id="blkFront" type="number" step="0.1" value="20"></label>
+<label>自己目标速度（米/秒）<input id="blkTarget" type="number" step="0.1" value="21"></label>
+</div>
+<button type="button" id="blkCalc">算封堵</button>
+<div class="calc-out" id="blkOut">填好后点“算封堵”。</div>
+
+<h3>位置保持区间 <span class="tag cand">方向支持，倍率未定版</span></h3>
+<p class="note">先行、差、追三跑法都呈“离标杆马太近放缓、太远加快”的方向；但1000局面板与技能极端、区间样本被混合稀释，放缓倍率（候选序盘0.915／中盘0.945）、标杆更换、退出阈值、什么技能能解除放缓都未定版，不能当官方公式。没有官方解除焦躁技能；焦躁只能按时间判定自然结束建模。</p>
+<div class="grid">
+<label>跑法<select id="pmStyle"><option value="先">先行（区间3–5米）</option><option value="差">差（区间6.5–7米）</option><option value="追">追（区间7.5–8米）</option></select></label>
+<label>与标杆马距离（米）<input id="pmGap" type="number" step="0.1" value="2"></label>
+</div>
+<button type="button" id="pmCalc" class="alt">看所在区间</button>
+<div class="calc-out" id="pmOut">区间为候选结构，距离缩放与倍率待定向样本定版。</div>
+</div>
+<nav class="pager" aria-label="分页"><a href="../visual/">← 上一页：视觉赛道</a><a class="next" href="../skills-evidence/">下一页：技能实测 →</a></nav>
+</main>
+<script>
+document.getElementById("blkCalc").onclick=function(){
+ var gap=+blkGap.value,lane=Math.abs(+blkLane.value),front=+blkFront.value,target=+blkTarget.value;
+ var env=(1-.6*gap/2)*.0416667,blocked=gap>0&&gap<2&&lane<=env;
+ var cap=front*(.988+.012*Math.min(1,Math.max(0,gap/2)));
+ blkOut.innerHTML="包络上限 <b>"+env.toFixed(5)+"</b> 道宽，你的车道差 <b>"+lane.toFixed(5)+"</b>。"+
+  (blocked?"<b>判定：被封堵。</b>速度上限约 <b>"+cap.toFixed(2)+" 米/秒</b>，实际目标取 min("+target.toFixed(2)+", "+cap.toFixed(2)+") = <b>"+Math.min(target,cap).toFixed(2)+" 米/秒</b>。不能穿过前马，只能跟车或变道（变道候选默认关，本页未启用）。"
+          :"<b>判定：前方封堵不成立。</b>"+(gap>=2?"纵向间距已到2米外。":gap<=0?"你不在前马后方。":"车道差超出包络，可从侧面过。")+"目标速度不被前方封堵压低。");
+};
+document.getElementById("pmCalc").onclick=function(){
+ var zones={"先":[3,5],"差":[6.5,7],"追":[7.5,8]},z=zones[pmStyle.value],gap=+pmGap.value;
+ var where=gap<z[0]?"<b>太近区：</b>方向上会放缓（倍率候选未定版）。":gap>z[1]?"<b>太远区：</b>方向上会加快追赶区间。":"<b>区间内：</b>按正常目标速度跑。";
+ pmOut.innerHTML=({"先":"先行","差":"差","追":"追"}[pmStyle.value])+"候选区间 <b>"+z[0]+"–"+z[1]+" 米</b>，当前距离 <b>"+gap+" 米</b>。"+where+" 距离缩放、标杆更换与技能解除放缓仍待定向验证。";
+};
+</script>
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
