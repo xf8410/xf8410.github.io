@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能实测 · xf8410</title>
+<meta name="description" content="赛马娘日服赛道模拟器：缺失技能与红技能样本结论。独立页面，置顶导航切换。">
+<link rel="stylesheet" href="../race.css"><link rel="stylesheet" href="../../assets/theme.css"><script src="../../assets/theme.js"></script></head><body>
+<header><nav class="nav"><span class="brand">xf8410</span><a href="../../">主页/博客</a><a href="../">赛道模拟器</a><a href="../intro/">项目介绍</a><a href="../calibration/">1000场校准</a><a href="../tonight/">今晚三件</a><a href="../lane-move/">变道候选</a><a href="../visual/">视觉赛道</a><a href="../../track3d/">赛道3D</a><a href="../pm-block/">封堵/位置保持</a><a class="active" href="../skills-evidence/">技能实测</a><a href="../data/">数据与解码</a><a href="../patch/">补丁分段</a><a href="../model/">赛道模型</a><a href="../gaps/">缺口</a><a href="https://xf8410.github.io/uma-repo-catalog/">仓库目录</a><a href="https://github.com/xf8410/uma-race-lens">完整版源码</a></nav></header>
+<main>
+<h1>技能实测</h1>
+<p class="pagelead">缺失技能与红技能样本结论。本页是独立页面，置顶导航点其他栏目直接切换到对应页面，不用在本页长拉寻找。</p>
+
+<div class="card" id="skills-evidence"><h2>技能实测：19个缺失技能与红技能</h2>
+<p class="note">日服1000局：每匹约69个技能、面板拉满，只测发动条件与效果量，发动率和收益不能外推正常构筑。</p>
+<div class="scroll"><table><thead><tr><th>技能组</th><th>样本</th><th>结论</th><th>状态</th></tr></thead><tbody>
+<tr><td>外道超越（14个）</td><td>发动300条</td><td>刚被超越者多在内侧，车道差约≥0.05；符号与对象基本定案，不加窄间距门</td><td><span class="tag ok">基本定案</span></td></tr>
+<tr><td>前列突围</td><td>发动143条</td><td>严格阈值可排除，现行推断未被推翻，但回溯覆盖到不了100%</td><td><span class="tag cand">阈值未定版</span></td></tr>
+<tr><td>全力冲刺</td><td>发动61条</td><td>是终盘全开状态，不是序盘达到速度就开</td><td><span class="tag ok">方向定案</span></td></tr>
+<tr><td>绿技能计数</td><td>发动191条</td><td>与“持有属性类技能≥7”相容；精确计数集合未定，用≥7会高估</td><td><span class="tag cand">集合未定版</span></td></tr>
+<tr><td>红技能（60个）</td><td>39个有发动，共11111条</td><td>指定跑法为单个编号（非掩码，2026-12-28凌晨修复旧误读，10266/10266吻合）；队友免疫占名额已实证；扣耐、降速效果量与主数据量级相容</td><td><span class="tag ok">编号已证实</span></td></tr>
+<tr><td>零持有</td><td>4个缺失技能＋17个红技能</td><td>本批构成没带，多为金/进化版，不是不能发动；需定向构筑补样本</td><td><span class="tag unknown">无样本</span></td></tr>
+</tbody></table></div>
+</div>
+<nav class="pager" aria-label="分页"><a href="../pm-block/">← 上一页：封堵/位置保持</a><a class="next" href="../data/">下一页：数据与解码 →</a></nav>
+</main>
+
+<button type="button" id="backTop" aria-label="回顶部">↑ 回顶部</button>
+<script>
+(function(){
+ var b=document.getElementById('backTop');
+ function onScroll(){b.classList.toggle('show',window.scrollY>400);}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+ var a=document.querySelector('.nav a.active');
+ if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+})();
+</script>
+</body></html>
